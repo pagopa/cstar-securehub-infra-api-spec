@@ -1721,6 +1721,122 @@ paths:
           $ref: "#/components/responses/GET_download_transactions_report_429_Response"
         "500":
           $ref: "#/components/responses/GET_download_transactions_report_500_Response"
+  /initiative/{initiativeId}/file-processing-requests:
+    get:
+      tags:
+        - merchant-report
+      summary: Retrieve file processing requests history
+      description: "ENG: Retrieves the paginated list of file processing requests for the initiative. <br> IT: Recupera la lista paginata delle richieste di processamento file per l'iniziativa."
+      operationId: getFileProcessingRequests
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-merchant-id
+          in: header
+          description: Merchant identifier from token context
+          required: false
+          schema:
+            type: string
+        - name: requestType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - TRANSACTIONS_REVOKE
+        - name: page
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+        - name: size
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            default: requestDate
+        - name: direction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - ASC
+              - DESC
+            default: DESC
+      responses:
+        "200":
+          description: Successful response with paginated file processing requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fileProcessingRequests:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        requestType:
+                          type: string
+                        initiativeId:
+                          type: string
+                        status:
+                          type: string
+                        requestFileName:
+                          type: string
+                        requestDate:
+                          type: string
+                          format: date-time
+                        elaborationDate:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        merchantId:
+                          type: string
+                        businessName:
+                          type: string
+                        requestedItemsCount:
+                          type: integer
+                          format: int64
+                        processedItemsCount:
+                          type: integer
+                          format: int64
+                        operatorLevel:
+                          type: string
+                          nullable: true
+                        reportFileName:
+                          type: string
+                          nullable: true
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+        "400":
+          description: Bad request
+        "401":
+          description: Authentication failed
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
   /initiatives:
     get:
       tags:
