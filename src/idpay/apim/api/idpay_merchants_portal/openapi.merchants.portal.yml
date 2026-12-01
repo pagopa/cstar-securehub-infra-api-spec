@@ -1672,10 +1672,14 @@ paths:
           $ref: '#/components/responses/PUT_initiative_onboarding_400_Response'
         '401':
           $ref: '#/components/responses/PUT_initiative_onboarding_401_Response'
+        '403':
+          $ref: '#/components/responses/PUT_initiative_onboarding_403_Response'
         '429':
           $ref: '#/components/responses/PUT_initiative_onboarding_429_Response'
         '500':
           $ref: '#/components/responses/PUT_initiative_onboarding_500_Response'
+        '503':
+          $ref: '#/components/responses/PUT_initiative_onboarding_503_Response'
   /initiatives/{initiativeId}/statistics:
     get:
       tags:
@@ -3809,6 +3813,9 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorDTO'
+          example:
+            code: MERCHANT_ADHESION_NOT_ALLOWED_BLACKLIST
+            message: La tua attività non ha i requisiti per aderire a questa iniziativa
 
     PUT_initiative_onboarding_404_Response:
       description: Iniziativa non trovata
@@ -3866,6 +3873,18 @@ components:
       headers:
         Access-Control-Allow-Origin:
           $ref: '#/components/headers/Access-Control-Allow-Origin'
+    PUT_initiative_onboarding_503_Response:
+      description: Merchant eligibility verification temporarily unavailable
+      headers:
+        Access-Control-Allow-Origin:
+          $ref: '#/components/headers/Access-Control-Allow-Origin'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDTO'
+          example:
+            code: MERCHANT_ELIGIBILITY_UNAVAILABLE
+            message: Impossibile raggiungere il server per verificare l’adesione. Riprova più tardi.
   headers:
     X-Transaction-Revision:
       description: The transaction revision after the operation
