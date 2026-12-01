@@ -164,6 +164,32 @@ paths:
         schema:
           type: string
         description: Unique identifier of the entity
+    get:
+      tags:
+        - tpp-backoffice-internal
+      operationId: getTppPagopaCredentials
+      summary: Retrieve the PagoPA credentials (Keycloak client) of the given entityId (enabled only on selected environments)
+      description: Retrieves the PagoPA credentials (Keycloak OIDC client id, secret and grant type) of the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clientId:
+                    type: string
+                  clientSecret:
+                    type: string
+                  grantType:
+                    type: string
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP or Keycloak client not found, or operation not available on this environment
     post:
       tags:
         - tpp-backoffice-internal
