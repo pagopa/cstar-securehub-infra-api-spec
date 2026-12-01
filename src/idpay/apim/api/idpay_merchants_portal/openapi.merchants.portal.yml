@@ -1798,6 +1798,9 @@ paths:
                           type: string
                         requestFileName:
                           type: string
+                        originalFileName:
+                          type: string
+                          nullable: true
                         requestDate:
                           type: string
                           format: date-time
