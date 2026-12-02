@@ -1565,6 +1565,7 @@ paths:
               - CANCELLED
               - REFUNDED
               - INVOICED
+              - REVOKED
         - name: productGtin
           in: query
           required: false
@@ -4338,6 +4339,7 @@ components:
             - CANCELLED
             - REFUNDED
             - INVOICED
+            - REVOKED
           description: "ENG: Status of the transaction - IT: Stato della transazione"
         splitPayment:
           type: boolean
@@ -4389,6 +4391,7 @@ components:
         - SUSPENDED
         - APPROVED
         - REJECTED
+        - REVOKED
     MerchantDetailDTO:
       type: object
       properties:
@@ -5049,6 +5052,7 @@ components:
             - CANCELLED
             - REFUNDED
             - INVOICED
+            - REVOKED
         channel:
           type: string
           description: 'ENG: Channel from which the transaction takes place - IT: Canale da cui avviene la transazione'
