@@ -794,5 +794,32 @@ locals {
         enabled = contains(["dev", "uat"], var.env)
       })
     }
+    emd_backoffice_internal_getTppPagopaCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "getTppPagopaCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/get-tpp-pagopa-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_createTppPagopaCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "createTppPagopaCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/post-tpp-pagopa-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_deleteTppPagopaCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "deleteTppPagopaCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/delete-tpp-pagopa-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
   }
 }

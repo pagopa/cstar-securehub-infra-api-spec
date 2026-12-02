@@ -214,6 +214,74 @@ paths:
           description: Forbidden - insufficient operator role
         '404':
           description: Not Found - operation not available on this environment
+  '/api/v1/tpp/{entityId}/credentials/pagopa':
+    parameters:
+      - name: entityId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique identifier of the entity
+    get:
+      tags:
+        - tpp-backoffice-internal
+      operationId: getTppPagopaCredentials
+      summary: Retrieve the PagoPA credentials (Keycloak client) of the given entityId (enabled only on selected environments)
+      description: Retrieves the PagoPA credentials (Keycloak OIDC client id, secret and grant type) of the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clientId:
+                    type: string
+                  clientSecret:
+                    type: string
+                  grantType:
+                    type: string
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP or Keycloak client not found, or operation not available on this environment
+    post:
+      tags:
+        - tpp-backoffice-internal
+      operationId: createTppPagopaCredentials
+      summary: Create the PagoPA credentials (Keycloak client) for the given entityId (enabled only on selected environments)
+      description: Creates the Keycloak OIDC client for an already existing TPP identified by the entityId in the path. The operation is idempotent. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '204':
+          description: No Content - PagoPA credentials created
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+        '502':
+          description: Bad Gateway - emd-tpp or Keycloak failure
+    delete:
+      tags:
+        - tpp-backoffice-internal
+      operationId: deleteTppPagopaCredentials
+      summary: Delete the PagoPA credentials (Keycloak client) of the given entityId (enabled only on selected environments)
+      description: Deletes the Keycloak OIDC client of the TPP identified by the entityId in the path; the TPP record is not modified. The operation is idempotent. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '204':
+          description: No Content - PagoPA credentials deleted
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+        '502':
+          description: Bad Gateway - emd-tpp or Keycloak failure
   '/api/v1/tpp/search':
     get:
       tags:
