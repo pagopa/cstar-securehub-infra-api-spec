@@ -1722,6 +1722,67 @@ paths:
         "500":
           $ref: "#/components/responses/GET_download_transactions_report_500_Response"
   /initiative/{initiativeId}/file-processing-requests:
+    post:
+      tags:
+        - merchant-report
+      summary: Upload and validate operator file
+      description: "ENG: Uploads and validates a CSV file for file processing requests and starts backend processing. <br> IT: Carica e valida un file CSV per le richieste di processamento e avvia l'elaborazione backend."
+      operationId: uploadFileProcessingRequest
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-organization-role
+          in: header
+          description: Organization role from token context
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - requestType
+                - file
+              properties:
+                requestType:
+                  type: string
+                  enum:
+                    - TRANSACTIONS_REVOKE
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "202":
+          description: Accepted - request taken in charge
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                    example: IN_PROCESS
+                  requestFileName:
+                    type: string
+                  requestDate:
+                    type: string
+                    format: date-time
+        "400":
+          description: Bad request
+        "401":
+          description: Authentication failed
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
     get:
       tags:
         - merchant-report
