@@ -156,11 +156,7 @@ paths:
           description: Forbidden - insufficient operator role
         '404':
           description: Not Found - TPP not found or operation not available on this environment
-<<<<<<< HEAD
   '/api/v1/tpp/{entityId}/credentials/pagopa':
-=======
-  '/api/v1/payment-core/retrievalTokens/{entityId}':
->>>>>>> main
     parameters:
       - name: entityId
         in: path
@@ -168,37 +164,12 @@ paths:
         schema:
           type: string
         description: Unique identifier of the entity
-<<<<<<< HEAD
     get:
       tags:
         - tpp-backoffice-internal
       operationId: getTppPagopaCredentials
       summary: Retrieve the PagoPA credentials (Keycloak client) of the given entityId (enabled only on selected environments)
       description: Retrieves the PagoPA credentials (Keycloak OIDC client id, secret and grant type) of the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
-=======
-    post:
-      tags:
-        - payment-backoffice-internal
-      operationId: retrievalTokens
-      summary: Create a retrieval token for the given entityId (enabled only on selected environments)
-      description: Creates a retrieval token for the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - agent
-                - originId
-              properties:
-                agent:
-                  type: string
-                originId:
-                  type: string
-                linkVersion:
-                  type: string
->>>>>>> main
       responses:
         '200':
           description: OK
@@ -207,35 +178,17 @@ paths:
               schema:
                 type: object
                 properties:
-<<<<<<< HEAD
                   clientId:
                     type: string
                   clientSecret:
                     type: string
                   grantType:
                     type: string
-=======
-                  retrievalId:
-                    type: string
-                  deeplink:
-                    type: string
-                  pspDenomination:
-                    type: string
-                  originId:
-                    type: string
-                  tppId:
-                    type: string
-                  isPaymentEnabled:
-                    type: boolean
-        '400':
-          description: Bad request
->>>>>>> main
         '401':
           description: Unauthorized - missing or invalid token
         '403':
           description: Forbidden - insufficient operator role
         '404':
-<<<<<<< HEAD
           description: Not Found - TPP or Keycloak client not found, or operation not available on this environment
     post:
       tags:
@@ -271,9 +224,6 @@ paths:
           description: Not Found - TPP not found or operation not available on this environment
         '502':
           description: Bad Gateway - emd-tpp or Keycloak failure
-=======
-          description: Not Found - operation not available on this environment
->>>>>>> main
   '/api/v1/tpp/search':
     get:
       tags:
