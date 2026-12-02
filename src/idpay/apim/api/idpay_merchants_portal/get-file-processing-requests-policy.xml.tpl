@@ -14,7 +14,7 @@
     <inbound>
         <base />
         <set-backend-service base-url="https://${ingress_load_balancer_hostname}/idpaytransactions" />
-        <rewrite-uri template="@(&quot;/idpay/merchant/portal/initiatives/{initiativeId}/file-processing-requests&quot;)" />
+        <rewrite-uri template="@("/idpay/merchant/portal/initiatives/{initiativeId}/file-processing-requests")" />
     </inbound>
     <backend>
         <base />

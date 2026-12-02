@@ -1777,12 +1777,52 @@ paths:
                     format: date-time
         "400":
           description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDTO"
+              examples:
+                invalidFormat:
+                  value:
+                    code: FILE_PROCESSING_INVALID_FORMAT
+                    message: Il file deve essere in formato CSV
+                emptyFile:
+                  value:
+                    code: FILE_PROCESSING_EMPTY_FILE
+                    message: Il file caricato e' vuoto
+                invalidHeader:
+                  value:
+                    code: FILE_PROCESSING_INVALID_HEADER
+                    message: L'intestazione del file non e' coerente al template
+                fileLimitExceeded:
+                  value:
+                    code: FILE_PROCESSING_FILE_LIMIT_EXCEEDED
+                    message: Il file supera la dimensione o il numero di righe massimo consentito
+                inconsistentMerchantId:
+                  value:
+                    code: FILE_PROCESSING_INCONSISTENT_MERCHANT_ID
+                    message: Il merchantId deve essere uguale in tutte le righe del file
+                merchantNotFound:
+                  value:
+                    code: FILE_PROCESSING_MERCHANT_NOT_FOUND
+                    message: Il merchantId indicato nel file non corrisponde a un esercente esistente
+                invalidRequestType:
+                  value:
+                    code: FILE_PROCESSING_INVALID_REQUEST_TYPE
+                    message: Il tipo di richiesta non e' valido
         "401":
           description: Authentication failed
         "429":
           description: Too many requests
         "500":
           description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDTO"
+              example:
+                code: FILE_PROCESSING_TECHNICAL_ERROR
+                message: Si e' verificato un problema tecnico. Riprova piu' tardi
     get:
       tags:
         - merchant-report
@@ -1895,12 +1935,48 @@ paths:
                     type: integer
         "400":
           description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDTO"
+              examples:
+                missingHeaders:
+                  value:
+                    code: MERCHANT_ID_OR_ORGANIZATION_ROLE_ARE_MANDATORY
+                    message: MerchantId or OrganizationRole must be provided
+                conflictingHeaders:
+                  value:
+                    code: MERCHANT_ID_AND_ORGANIZATION_ROLE_CANNOT_COEXIST
+                    message: Only one between merchantId and organizationRole must be provided
+                invalidOrganizationRole:
+                  value:
+                    code: INVALID_ORGANIZATION_ROLE
+                    message: The provided organization role is not a valid operator
+                requestTypeRequired:
+                  value:
+                    code: REPORT_TYPE_REQUIRED
+                    message: ReportType is mandatory when merchantId is not provided
+                invalidRequestType:
+                  value:
+                    code: INVALID_REPORT_TYPE
+                    message: Unsupported ReportType
+                invalidPagination:
+                  value:
+                    code: INVALID_REQUEST
+                    message: page must be non-negative and size must be greater than zero
         "401":
           description: Authentication failed
         "429":
           description: Too many requests
         "500":
           description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDTO"
+              example:
+                code: TRANSACTIONS_GENERIC_ERROR
+                message: Something gone wrong
   /initiative/{initiativeId}/file-processing-requests/{requestId}/request-file/download:
     get:
       tags:
