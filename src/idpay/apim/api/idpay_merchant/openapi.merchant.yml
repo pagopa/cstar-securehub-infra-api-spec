@@ -1912,6 +1912,7 @@ components:
           enum:
             - REWARDED
             - CANCELLED
+            - REVOKED
           description: "ENG: Status of the transaction - IT: Stato della transazione"
         channel:
           type: string
@@ -2480,6 +2481,7 @@ components:
         - SUSPENDED
         - APPROVED
         - REJECTED
+        - REVOKED
     RewardBatchStatus:
       type: string
       description: Status of the reward batch
