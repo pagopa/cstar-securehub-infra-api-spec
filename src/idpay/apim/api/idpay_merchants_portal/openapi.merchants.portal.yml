@@ -1840,6 +1840,106 @@ paths:
           description: Too many requests
         "500":
           description: Generic error
+  /initiative/{initiativeId}/file-processing-requests/{requestId}/request-file/download:
+    get:
+      tags:
+        - merchant-report
+      summary: Download uploaded request file
+      description: "ENG: Returns a temporary URL to download the request file uploaded by the operator. <br> IT: Restituisce un URL temporaneo per scaricare il file caricato dall'operatore."
+      operationId: downloadFileProcessingRequestFile
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-merchant-id
+          in: header
+          description: Merchant identifier from token context
+          required: false
+          schema:
+            type: string
+        - name: x-organization-role
+          in: header
+          description: Organization role from token context
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response with temporary download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+        "400":
+          description: Bad request
+        "401":
+          description: Authentication failed
+        "404":
+          description: Request file not found
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
+  /initiative/{initiativeId}/file-processing-requests/{requestId}/report-file/download:
+    get:
+      tags:
+        - merchant-report
+      summary: Download processing report file
+      description: "ENG: Returns a temporary URL to download the report file generated after file processing, when available. <br> IT: Restituisce un URL temporaneo per scaricare il file report degli esiti di elaborazione, quando disponibile."
+      operationId: downloadFileProcessingReportFile
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-merchant-id
+          in: header
+          description: Merchant identifier from token context
+          required: false
+          schema:
+            type: string
+        - name: x-organization-role
+          in: header
+          description: Organization role from token context
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response with temporary download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+        "400":
+          description: Bad request
+        "401":
+          description: Authentication failed
+        "404":
+          description: Report file not found
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
   /initiatives:
     get:
       tags:

@@ -207,6 +207,20 @@ module "idpay_itn_merchants_portal" {
       })
     },
     {
+      operation_id = "downloadFileProcessingRequestFile"
+
+      xml_content = templatefile("./apim/api/idpay_merchants_portal/get-file-processing-request-file-download-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
+      operation_id = "downloadFileProcessingReportFile"
+
+      xml_content = templatefile("./apim/api/idpay_merchants_portal/get-file-processing-report-file-download-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
       operation_id = "getProcessedTransactionStatuses"
       xml_content = templatefile("./apim/api/idpay_merchants_portal/get-merchant-transactions-processed-statuses-policy.xml.tpl", {
         ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
