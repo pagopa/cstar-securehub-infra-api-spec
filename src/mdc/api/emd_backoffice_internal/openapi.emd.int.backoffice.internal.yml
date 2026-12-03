@@ -1076,6 +1076,56 @@ paths:
           description: Not Found - No Message exists for the given entityId and messageId
         '502':
           description: Bad Gateway - Downstream service unreachable
+  '/api/v1/message-core/sendMessage':
+    post:
+      tags:
+        - message-backoffice-internal
+      operationId: sendMessage
+      summary: Send a SEND courtesy message to a citizen (enabled only on selected environments)
+      description: >
+        Submits a courtesy message for delivery to the given recipient. Requires operator-write or
+        operator-admin roles. The response is 200 when the message is queued and 202 when the
+        recipient has no enabled channels. The operation answers 404 on environments where it is
+        not enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequestDTOV1'
+      responses:
+        '200':
+          description: OK - Message queued for delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponseDTOV1'
+              example:
+                outcome: OK
+        '202':
+          description: Accepted - the recipient has no enabled channels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponseDTOV1'
+              example:
+                outcome: NO_CHANNELS_ENABLED
+        '400':
+          description: Bad Request - invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - operator-write or operator-admin role required
+        '404':
+          description: Not Found - operation not available on this environment
+        '429':
+          description: Too Many Requests - rate limit exceeded
+        '502':
+          description: Bad Gateway - Downstream service unreachable
   '/api/v1/message-core/search':
     get:
       tags:
@@ -1827,6 +1877,71 @@ components:
       type: string
       enum: [IN_PROCESS, SENT, ERROR]
       description: States of a message in the notifier system.
+    SendMessageRequestDTOV1:
+      type: object
+      description: Courtesy message to be sent to a citizen
+      required:
+        - messageId
+        - recipientId
+        - triggerDateTime
+        - senderDescription
+        - messageUrl
+        - originId
+        - title
+        - content
+        - workflowType
+      properties:
+        messageId:
+          type: string
+          minLength: 1
+          maxLength: 100
+        recipientId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique identifier of the recipient (e.g. fiscal code)
+        triggerDateTime:
+          type: string
+          description: ISO-8601 date-time string
+        senderDescription:
+          type: string
+          minLength: 1
+          maxLength: 250
+        messageUrl:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        originId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: ID of the original message (e.g. IUN)
+        title:
+          type: string
+          minLength: 1
+          maxLength: 250
+        content:
+          type: string
+          minLength: 1
+          maxLength: 100000
+          description: Message content in Markdown format
+        associatedPayment:
+          type: boolean
+          default: false
+        analogSchedulingDate:
+          type: string
+          description: ISO-8601 date-time string. Required only when workflowType is ANALOG
+        channel:
+          $ref: '#/components/schemas/ChannelV1'
+        workflowType:
+          $ref: '#/components/schemas/WorkflowTypeV1'
+    SendResponseDTOV1:
+      type: object
+      description: Outcome of the send operation
+      properties:
+        outcome:
+          type: string
+          enum: [OK, NO_CHANNELS_ENABLED]
     PageResponseDTOV1:
       type: object
       description: Paginated response wrapper
