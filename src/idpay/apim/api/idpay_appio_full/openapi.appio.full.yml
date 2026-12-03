@@ -3454,7 +3454,9 @@ paths:
       parameters:
         - $ref: '#/components/parameters/ApiVersionHeader'
       requestBody:
-        description: 'ENG: Initiative ID and optional voucher amount - IT: Identificativo dell''iniziativa e importo facoltativo del voucher'
+        description: >-
+          ENG: Initiative ID and optional voucher amount - IT: Identificativo
+          dell'iniziativa e importo facoltativo del voucher
         required: true
         content:
           application/json:
@@ -3517,7 +3519,9 @@ paths:
                 invalidRequest:
                   value:
                     code: PAYMENT_INVALID_REQUEST
-                    message: Provide a valid initiativeId and an integer voucher amount in cents
+                    message: >-
+                      Provide a valid initiativeId and an integer voucher amount
+                      in cents
                 nonPositiveAmount:
                   value:
                     code: PAYMENT_AMOUNT_NOT_VALID
@@ -3558,7 +3562,9 @@ paths:
                 amountExceedsBalance:
                   value:
                     code: PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE
-                    message: The requested voucher amount exceeds the available wallet balance
+                    message: >-
+                      The requested voucher amount exceeds the available wallet
+                      balance
                 budgetExhausted:
                   value:
                     code: PAYMENT_BUDGET_EXHAUSTED
@@ -6175,9 +6181,10 @@ components:
             PAYMENT_ALREADY_AUTHORIZED: transaction already authorized,
             PAYMENT_ALREADY_CANCELLED: transaction already cancelled,
             PAYMENT_BUDGET_EXHAUSTED: budget exhausted,
-            PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE: requested voucher amount exceeds the available wallet balance,
-            PAYMENT_GENERIC_REJECTED: generic rejected error (transaction
-            rejected), PAYMENT_TOO_MANY_REQUESTS: too many request, retry,
+            PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE: requested voucher amount
+            exceeds the available wallet balance, PAYMENT_GENERIC_REJECTED:
+            generic rejected error (transaction rejected),
+            PAYMENT_TOO_MANY_REQUESTS: too many request, retry,
             PAYMENT_GENERIC_ERROR: application error (connection microservice
             error), PAYMENT_USER_SUSPENDED: the user has been suspended on the
             initiative, PAYMENT_USER_NOT_ONBOARDED: user not onboarded,
@@ -6203,12 +6210,12 @@ components:
             PAYMENT_ALREADY_AUTHORIZED: transazione già autorizzata,
             PAYMENT_ALREADY_CANCELLED: transazione già cancellata,
             PAYMENT_BUDGET_EXHAUSTED: budget esaurito,
-            PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE: importo del voucher superiore al saldo disponibile,
-            PAYMENT_GENERIC_REJECTED:
-            errore generico, transazione rigettata, PAYMENT_TOO_MANY_REQUESTS:
-            troppe richieste, riprovare, PAYMENT_GENERIC_ERROR: errore generico
-            (errore nella connessione ad un microservizio),
-            PAYMENT_USER_SUSPENDED: l'utente è stato sospeso dall'iniziativa,
+            PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE: importo del voucher
+            superiore al saldo disponibile, PAYMENT_GENERIC_REJECTED: errore
+            generico, transazione rigettata, PAYMENT_TOO_MANY_REQUESTS: troppe
+            richieste, riprovare, PAYMENT_GENERIC_ERROR: errore generico (errore
+            nella connessione ad un microservizio), PAYMENT_USER_SUSPENDED:
+            l'utente è stato sospeso dall'iniziativa,
             PAYMENT_USER_NOT_ONBOARDED: utente non onboardato all'iniziativa,
             PAYMENT_USER_UNSUBSCRIBED: utente disiscritto dall'iniziativa,
             PAYMENT_ALREADY_ASSIGNED:  transazione già assegnata,
@@ -6247,8 +6254,11 @@ components:
           minimum: 1
           nullable: true
           description: >-
-            ENG: Requested amount in cents when dynamic vouchers are enabled. If omitted or null, the available wallet balance is used.
-            IT: Importo richiesto in centesimi per le iniziative con voucher dinamico abilitato. In caso di omissione o null viene usato il saldo disponibile.
+            ENG: Requested amount in cents when dynamic vouchers are enabled. If
+            omitted or null, the available wallet balance is used. IT: Importo
+            richiesto in centesimi per le iniziative con voucher dinamico
+            abilitato. In caso di omissione o null viene usato il saldo
+            disponibile.
     TransactionBarCodeCreationResponse:
       allOf:
         - $ref: '#/components/schemas/TransactionBarCodeResponse'
@@ -6260,9 +6270,13 @@ components:
               type: integer
               format: int64
               minimum: 1
-              description: 'ENG: Issued voucher amount in cents - IT: Importo del voucher emesso in centesimi'
+              description: >-
+                ENG: Issued voucher amount in cents - IT: Importo del voucher
+                emesso in centesimi
             residualBudgetCents:
-              description: 'ENG: Available wallet balance when the voucher was created - IT: Saldo del Wallet al momento della creazione'
+              description: >-
+                ENG: Available wallet balance when the voucher was created - IT:
+                Saldo del Wallet al momento della creazione
     TransactionBarCodeResponse:
       type: object
       required:
