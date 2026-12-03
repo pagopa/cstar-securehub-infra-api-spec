@@ -1,16 +1,17 @@
 # Listmonk unsubscribe rollout
 
 The DEV public URL is `https://api-mcshared.dev.cstar.pagopa.it/listmonk`.
-Application Gateway allows the unsubscribe path and the five assets referenced by
-the Listmonk v6.2.0 public template. APIM selects the allowed methods and forwards
-requests over HTTPS to the existing private ingress.
+The existing `mcshared` listener on Application Gateway routes `/listmonk/*` to
+APIM in DEV. APIM matches the method and path against the explicit OpenAPI
+operations for unsubscription and its five assets. The API policy requires both
+unsubscribe UUIDs before forwarding the request over HTTPS to the private ingress.
 
 ## Configure DEV
 
 1. Verify the Listmonk image deployed in AKS and confirm that APIM can resolve and
    reach the private ingress using its DNS name and a valid TLS certificate.
-2. Deploy the restricted rule for the `mcshared` listener in
-   `cstar-infrastructure/src/core`.
+2. Verify that the existing DEV rule for the `mcshared` listener in
+   `cstar-infrastructure/src/core` routes `/listmonk/*` to APIM.
 3. Use the private Listmonk console to disable `privacy.allow_preferences`,
    `privacy.allow_blocklist`, `privacy.allow_export` and `privacy.allow_wipe`
    for the unsubscribe-only rollout. The v6.2.0 form uses the same POST route for
@@ -38,12 +39,13 @@ Keep the default logo and favicon, or configure URLs reachable from Internet.
   `unsubscribed` in the private console. If List-Unsubscribe headers are enabled,
   also check the mail client's one-click flow with a separate test subscriber.
 - Confirm public requests to `/listmonk/admin`, `/listmonk/api/subscribers`,
-  public signup, opt-in, export, erasure, tracking and unlisted assets return
-  gateway errors. Check that an unlisted HTTP method fails on a valid route.
+  public signup, opt-in, export, erasure, tracking and unlisted assets are
+  rejected by APIM before reaching the ingress. Check a malformed unsubscribe
+  UUID and an unlisted HTTP method on a valid route.
 - Verify that Keycloak on the shared listener still works and that the Listmonk
   console and authenticated API are reachable from the internal network.
 - Record status codes, the Listmonk version and test outcomes. Treat the full
   unsubscribe URL and its subscriber identifier as sensitive.
 
-Run the Terraform review for both repositories before deployment. Validate the
+Run the Terraform review for `src/mcshared` before deployment. Validate the
 imported operations and policy in DEV before considering another environment.
