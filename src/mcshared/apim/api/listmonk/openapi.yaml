@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Listmonk unsubscribe
+  version: 1.0.0
+  description: Browser unsubscribe flow and its static assets for Listmonk v6.2.0.
+servers:
+  - url: https://api-mcshared.dev.cstar.pagopa.it/listmonk
+security: []
+paths:
+  /subscription/{campUUID}/{subUUID}:
+    parameters:
+      - name: campUUID
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: subUUID
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: unsubscribe-page
+      summary: Open the unsubscribe form
+      responses:
+        '200':
+          $ref: '#/components/responses/HtmlPage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: unsubscribe
+      summary: Confirm unsubscription from the campaign lists
+      responses:
+        '200':
+          $ref: '#/components/responses/HtmlPage'
+        '400':
+          description: The request could not be processed.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /public/static/style.css:
+    get:
+      operationId: public-style
+      responses:
+        '200':
+          $ref: '#/components/responses/Stylesheet'
+  /public/static/logo.svg:
+    get:
+      operationId: public-logo
+      responses:
+        '200':
+          description: Default Listmonk logo.
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+  /public/static/favicon.png:
+    get:
+      operationId: public-favicon
+      responses:
+        '200':
+          description: Default Listmonk favicon.
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+  /public/custom.css:
+    get:
+      operationId: custom-style
+      responses:
+        '200':
+          $ref: '#/components/responses/Stylesheet'
+  /public/custom.js:
+    get:
+      operationId: custom-script
+      responses:
+        '200':
+          description: JavaScript configured for the Listmonk public template.
+          content:
+            application/javascript:
+              schema:
+                type: string
+components:
+  responses:
+    HtmlPage:
+      description: Listmonk HTML page.
+      content:
+        text/html:
+          schema:
+            type: string
+    NotFound:
+      description: Invalid unsubscribe URL or subscriber not found.
+    Stylesheet:
+      description: Stylesheet used by the Listmonk public template.
+      content:
+        text/css:
+          schema:
+            type: string
