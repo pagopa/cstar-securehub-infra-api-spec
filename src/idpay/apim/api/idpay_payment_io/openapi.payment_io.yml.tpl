@@ -19,10 +19,12 @@ paths:
       tags:
         - payment
       summary: 'ENG: Create a transaction ID - IT: Creazione della Transazione'
-      description: "Create a transaction"
+      description: >-
+        Creates a barcode voucher. Requests without X-API-Version or with v1 use the initial wallet budget.
+        With v2, the available wallet balance is used unless the initiative enables dynamic vouchers and a valid amount is supplied.
       operationId: createBarCodeTransaction
       parameters:
-        - $ref: '#/components/parameters/ApiVersionHeader'
+        - $ref: '#/components/parameters/BarcodeCreationApiVersionHeader'
       requestBody:
         description: 'ENG: Initiative ID and optional voucher amount - IT: Identificativo dell''iniziativa e importo facoltativo del voucher'
         required: true
@@ -31,10 +33,16 @@ paths:
             schema:
               $ref: '#/components/schemas/TransactionBarCodeRequest'
             examples:
+              legacy:
+                summary: Initial wallet budget with v1 or no version header
+                value:
+                  initiativeId: InitiativeId
               availableBalance:
+                summary: Available wallet balance with v2
                 value:
                   initiativeId: InitiativeId
               requestedAmount:
+                summary: Requested voucher amount with v2
                 value:
                   initiativeId: InitiativeId
                   voucherAmountCents: 1000
@@ -46,7 +54,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransactionBarCodeCreationResponse'
               examples:
+                legacy:
+                  summary: Initial wallet budget with v1 or no version header
+                  value:
+                    id: 5baf1cab-6b5c-4bd7-a957-c9df9c2c9c3d_BARCODE_1759482361234
+                    trxCode: ABC123
+                    initiativeId: InitiativeId
+                    initiativeName: Bonus
+                    trxDate: '2026-10-03T11:46:01+02:00'
+                    trxExpirationSeconds: 300
+                    voucherAmountCents: 7000
+                    residualBudgetCents: 7000
+                    status: CREATED
                 availableBalance:
+                  summary: Available wallet balance with v2
                   value:
                     id: 5baf1cab-6b5c-4bd7-a957-c9df9c2c9c3d_BARCODE_1759482361234
                     trxCode: ABC123
@@ -58,6 +79,7 @@ paths:
                     residualBudgetCents: 5000
                     status: CREATED
                 requestedAmount:
+                  summary: Requested voucher amount with v2
                   value:
                     id: 5baf1cab-6b5c-4bd7-a957-c9df9c2c9c3d_BARCODE_1759482361234
                     trxCode: ABC123
@@ -84,6 +106,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransactionErrorDTO'
               examples:
+                unsupportedVersion:
+                  value:
+                    code: PAYMENT_INVALID_REQUEST
+                    message: Unsupported X-API-Version for barcode creation
                 invalidRequest:
                   value:
                     code: PAYMENT_INVALID_REQUEST
@@ -196,7 +222,9 @@ paths:
       tags:
         - payment
       summary: 'ENG: Retrieve the active transaction - IT: Recupera la transazione attiva'
-      description: 'Retrieve a transaction'
+      description: >-
+        Retrieves the active barcode. trxExpirationSeconds is the total duration between trxDate and trxEndDate.
+        Transactions without usable saved dates use the default duration.
       operationId: retrievectiveBarCodeTransaction
       parameters:
         - $ref: '#/components/parameters/ApiVersionHeader'
@@ -463,6 +491,15 @@ components:
         enum: [v1]
         example: v1
         default: v1
+    BarcodeCreationApiVersionHeader:
+      name: X-API-Version
+      in: header
+      description: Selects legacy barcode creation (v1 or omitted) or dynamic voucher creation (v2).
+      required: false
+      schema:
+        type: string
+        enum: [v1, v2]
+        default: v1
     InitiativeIdPath:
       name: initiativeId
       in: path
@@ -626,22 +663,21 @@ components:
           minimum: 1
           nullable: true
           description: >-
-            ENG: Requested amount in cents when dynamic vouchers are enabled. If omitted or null, the available wallet balance is used.
-            IT: Importo richiesto in centesimi per le iniziative con voucher dinamico abilitato. In caso di omissione o null viene usato il saldo disponibile.
+            ENG: Requested amount in cents with v2 when dynamic vouchers are enabled. If omitted or null, v2 uses the available wallet balance.
+            IT: Importo richiesto in centesimi con v2 per le iniziative con voucher dinamico abilitato. Se omesso o null, v2 usa il saldo disponibile.
     TransactionBarCodeCreationResponse:
       allOf:
         - $ref: '#/components/schemas/TransactionBarCodeResponse'
         - type: object
-          required:
-            - voucherAmountCents
           properties:
             voucherAmountCents:
               type: integer
               format: int64
               minimum: 1
-              description: 'ENG: Issued voucher amount in cents - IT: Importo del voucher emesso in centesimi'
+              nullable: true
+              description: 'ENG: Issued voucher amount in cents, always returned by v2 - IT: Importo emesso in centesimi, sempre restituito da v2'
             residualBudgetCents:
-              description: 'ENG: Available wallet balance when the voucher was created - IT: Saldo del Wallet al momento della creazione'
+              description: 'ENG: Initial wallet budget with v1, available balance at creation with v2 - IT: Budget iniziale del Wallet con v1, saldo alla creazione con v2'
     TransactionBarCodeResponse:
       type: object
       required:
