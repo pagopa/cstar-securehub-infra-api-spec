@@ -2,7 +2,18 @@
   <inbound>
     <base />
     <choose>
-      <when condition='@(context.Request.MatchedParameters.Any(parameter => (parameter.Key == "campUUID" || parameter.Key == "subUUID") &amp;&amp; !System.Text.RegularExpressions.Regex.IsMatch(parameter.Value, @"\A[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\z")))'>
+      <when condition='@{
+        if (context.Operation.Id != "unsubscribe-page" &amp;&amp; context.Operation.Id != "unsubscribe")
+        {
+          return false;
+        }
+
+        const string uuidPattern = @"\A[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\z";
+        var parameters = context.Request.MatchedParameters;
+        return !parameters.ContainsKey("campUUID") || !parameters.ContainsKey("subUUID")
+          || !System.Text.RegularExpressions.Regex.IsMatch(parameters["campUUID"], uuidPattern)
+          || !System.Text.RegularExpressions.Regex.IsMatch(parameters["subUUID"], uuidPattern);
+      }'>
         <return-response>
           <set-status code="404" reason="Not Found" />
         </return-response>
