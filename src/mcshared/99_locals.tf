@@ -21,6 +21,11 @@ locals {
 
 locals {
   apis = {
+    for name, api in local.api_definitions : name => api
+    if name != "listmonk" || var.env == "dev"
+  }
+
+  api_definitions = {
     # Keycloak ITN
     auth = {
       display_name          = "McShared Keycloak Auth ITN"
@@ -43,6 +48,24 @@ locals {
         always_log_errors   = true
         verbosity           = "information"
         sampling_percentage = 100.0
+      }
+    }
+
+    listmonk = {
+      display_name          = "Listmonk unsubscribe"
+      description           = "Public newsletter unsubscribe page, confirmation and page assets"
+      path                  = "listmonk"
+      revision              = "1"
+      protocols             = ["https"]
+      service_url           = "https://listmonk.${var.location_short}.${local.dns_zone_internal}"
+      subscription_required = false
+      product               = "mcshared"
+      import_descriptor = {
+        content_format = "openapi"
+        content_value  = file("${path.module}/apim/api/listmonk/openapi.yaml")
+      }
+      api_policy = {
+        xml_content = file("${path.module}/apim/api/listmonk/base_policy.xml")
       }
     }
   }
