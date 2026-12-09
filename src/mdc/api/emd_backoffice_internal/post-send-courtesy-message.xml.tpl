@@ -6,7 +6,7 @@
              Sending a courtesy message is a write operation. Operation enabled only on the environments. -->
         <include-fragment fragment-id="emd-backoffice-internal-authorize-operator-write" />
         <set-backend-service base-url="${ingress_load_balancer_hostname}/emd-ar-backoffice-bff" />
-        <rewrite-uri template="/emd/backoffice/api/v1/message-core/sendMessage" />
+        <rewrite-uri template="/emd/backoffice/api/v1/message-core/message" />
 %{ else ~}
         <!-- Operation not enabled on this environment: always answer 404 without reaching the backend. -->
         <return-response>

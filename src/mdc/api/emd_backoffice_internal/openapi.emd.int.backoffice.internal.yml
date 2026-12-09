@@ -1076,7 +1076,7 @@ paths:
           description: Not Found - No Message exists for the given entityId and messageId
         '502':
           description: Bad Gateway - Downstream service unreachable
-  '/api/v1/message-core/sendMessage':
+  '/api/v1/message-core/message':
     post:
       tags:
         - message-backoffice-internal
