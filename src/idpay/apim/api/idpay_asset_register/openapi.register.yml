@@ -2400,8 +2400,6 @@ components:
           - DS
           - DT
           - DTS
-          - DTC
-          - DTSC
     page_query:
       name: page
       in: query
