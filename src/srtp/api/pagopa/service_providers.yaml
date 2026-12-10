@@ -492,7 +492,6 @@ components:
     OAuth2Config:
       description: OAuth2 configuration.
       type: object
-      nullable: true
       additionalProperties: false
       properties:
         token_endpoint:
@@ -548,21 +547,6 @@ components:
       required:
         - token_endpoint
         - method
-        - credentials_transport_mode
-        - client_id
-        - client_secret_kv_url
-        - client_secret_env_var
-        - scope
-        - mtls_enabled
-      example:
-        token_endpoint: "https://auth.example.org/oauth2/token"
-        method: "POST"
-        credentials_transport_mode: "BASIC_AUTHENTICATION"
-        client_id: "example-client-id"
-        client_secret_kv_url: "https://example-keyvault.vault.azure.net/secrets/example-secret"
-        client_secret_env_var: "CLIENT_SECRET_ENV_VAR"
-        scope: "read write"
-        mtls_enabled: true
 
     TSP:
       description: Technical Service Provider data.
@@ -609,16 +593,6 @@ components:
         certificate_serial_number: "A1B2C3D4E5F67890"
         mtls_enabled: true
         qsealc_enabled: false
-        oauth2:
-          token_endpoint: "https://auth.example.org/oauth2/token"
-          method: "POST"
-          credentials_transport_mode: "BASIC_AUTHENTICATION"
-          client_id: "example-client-id"
-          client_secret_kv_url: "https://example-keyvault.vault.azure.net/secrets/example-secret"
-          scope: "read write"
-          mtls_enabled: true
-        created_at: "2026-10-15T10:15:03.204Z"
-        last_update_time: "2026-10-15T10:20:03.204Z"
 
     TSPs:
       description: List of Technical Service Providers.
@@ -659,17 +633,10 @@ components:
         - id
         - name
         - tsp_id
-        - psp_tax_code
-        - selfcare_id
-        - created_at
       example:
         id: "SP001"
         name: "Example Service Provider"
         tsp_id: "TSP001"
-        psp_tax_code: "02438750586"
-        selfcare_id: "a1f4c6e2-7b3d-4e9a-8c51-2d6f0b9e3a74"
-        created_at: "2026-10-15T10:15:03.204Z"
-        updated_at: "2026-10-15T10:20:03.204Z"
 
     SPs:
       description: List of Service Providers.
