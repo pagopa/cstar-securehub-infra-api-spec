@@ -886,12 +886,25 @@ components:
           example: "flgConf"
         status:
           $ref: '#/components/schemas/RtpStatus'
+        lastUpdateTime:
+          type: string
+          format: date-time
+          minLength: 10
+          maxLength: 30
+          pattern: "^((?:(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?))(Z|[\\+-]\\d{2}:\\d{2})?)$"
+          example: "2025-06-06T08:40:16.781Z"
         serviceProviderCreditor:
           type: string
           minLength: 1
           maxLength: 100
           pattern: "^[ -~]{1,100}$"
           example: "PA123456789"
+        iuv:
+          type: string
+          minLength: 15
+          maxLength: 17
+          pattern: "^\\d{15,17}$"
+          description: IUV identifier (15 to 17 digits)
         events:
           type: array
           maxItems: 100
