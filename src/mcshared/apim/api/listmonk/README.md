@@ -1,11 +1,11 @@
-# Listmonk subscription link rollout
+# Listmonk public subscription rollout
 
 The DEV public URL is `https://api-mcshared.dev.cstar.pagopa.it/listmonk`.
 The existing `mcshared` listener on Application Gateway routes `/listmonk/*` to
 APIM in DEV. APIM matches the method and path against the explicit OpenAPI
-operations for email opt-in, unsubscription and the five assets used by their
-pages. The policy requires a valid subscriber UUID on both flows and a valid
-campaign UUID on unsubscription before forwarding to the private ingress.
+operations under `/subscription/` and the five assets used by their pages.
+The policy checks subscriber UUIDs and the campaign UUID where required before
+forwarding requests to the private ingress.
 
 ## Configure DEV
 
@@ -13,26 +13,26 @@ campaign UUID on unsubscription before forwarding to the private ingress.
    reach the private ingress using its DNS name and a valid TLS certificate.
 2. Verify that the existing DEV rule for the `mcshared` listener in
    `cstar-infrastructure/src/core` routes `/listmonk/*` to APIM.
-3. Use the private Listmonk console to disable `privacy.allow_preferences`,
-   `privacy.allow_blocklist`, `privacy.allow_export` and `privacy.allow_wipe`
-   for the public unsubscribe form. The v6.2.0 form uses the same POST route for
-   list unsubscription, preference changes and global blocklisting. Disabling
-   the other capabilities also removes their controls from the form.
+3. Check the feature settings from the private Listmonk console. The public form
+   requires `app.enable_public_subscription_page` and an active public list.
+   Export and erasure require `privacy.allow_export` and `privacy.allow_wipe`,
+   respectively. Listmonk also controls the preferences and blocklist options
+   on the unsubscribe page through its privacy settings.
 4. Deploy the DEV APIM API from `cstar-securehub-infra-api-spec/src/mcshared`.
    In the private Listmonk console, set **Settings → General → Root URL** to
    the DEV public URL after the route is available. Apply the settings and
    confirm the private admin page still works.
 
-Listmonk also uses the root URL for tracking, hosted campaign views, public
-signup and archives. Review the features used by the target instance
-and its campaign templates before switching the root URL. The public contract
-covers email opt-in, unsubscription and their assets. If public signup or
-archives are unused, disable their General settings to remove their links
-from the public template.
+Listmonk also uses the root URL for tracking, hosted campaign views and
+archives. Review the instance and its campaign templates before switching it.
 Keep the default logo and favicon, or configure URLs reachable from Internet.
+The ALTCHA configuration requires two routes outside this contract,
+`/api/public/captcha/altcha` and `/public/static/altcha.umd.js`.
 
 ## Verify the release
 
+- Open `/listmonk/subscription/form` without VPN and submit it for a public
+  test list. Verify that Listmonk records the test subscription.
 - Add a test subscriber to a private double opt-in list and open the email
   confirmation link without VPN. Verify that the link keeps its list query
   parameters and that the subscription becomes `confirmed` after completing
@@ -45,10 +45,13 @@ Keep the default logo and favicon, or configure URLs reachable from Internet.
 - Submit the form and confirm the test list's subscription status is
   `unsubscribed` in the private console. If List-Unsubscribe headers are enabled,
   also check the mail client's one-click flow with a separate test subscriber.
+- If export or erasure is enabled, use disposable test subscribers to verify
+  the privacy form submits to the public API prefix. Check receipt of the export
+  email and removal of the test subscriber after erasure, respectively.
 - Confirm public requests to `/listmonk/admin`, `/listmonk/api/subscribers`,
-  public signup, export, erasure, tracking and unlisted assets are rejected by
-  APIM before reaching the ingress. Check a malformed UUID and an unlisted HTTP
-  method on the opt-in and unsubscribe routes.
+  unknown subscription routes, tracking and unlisted assets are rejected by
+  APIM before reaching the ingress. Check malformed UUIDs and unlisted methods,
+  including GET for the POST-only export and erasure operations.
 - Verify that Keycloak on the shared listener still works and that the Listmonk
   console and authenticated API are reachable from the internal network.
 - Record status codes, the Listmonk version and test outcomes. Treat the full

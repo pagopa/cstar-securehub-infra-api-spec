@@ -5,8 +5,10 @@
       <when condition='@{
         var operation = context.Operation.Id;
         var isUnsubscribe = operation == "unsubscribe-page" || operation == "unsubscribe";
-        var isOptIn = operation == "optin-page" || operation == "optin-confirm";
-        if (!isUnsubscribe &amp;&amp; !isOptIn)
+        var requiresSubscriber = isUnsubscribe
+          || operation == "optin-page" || operation == "optin-confirm"
+          || operation == "subscription-export" || operation == "subscription-wipe";
+        if (!requiresSubscriber)
         {
           return false;
         }
@@ -38,6 +40,9 @@
       <when condition='@(context.Response.Headers.GetValueOrDefault("Content-Type", "").StartsWith("text/html", StringComparison.OrdinalIgnoreCase))'>
         <!-- Listmonk v6.2.0 renders the public template assets as host-root paths. -->
         <find-and-replace from="&quot;/public/" to="&quot;/listmonk/public/" />
+        <!-- The privacy form sets these actions in JavaScript. -->
+        <find-and-replace from="&quot;/subscription/export/" to="&quot;/listmonk/subscription/export/" />
+        <find-and-replace from="&quot;/subscription/wipe/" to="&quot;/listmonk/subscription/wipe/" />
         <set-header name="Cache-Control" exists-action="override">
           <value>no-store</value>
         </set-header>
