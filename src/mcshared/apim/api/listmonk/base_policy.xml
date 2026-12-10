@@ -3,16 +3,20 @@
     <base />
     <choose>
       <when condition='@{
-        if (context.Operation.Id != "unsubscribe-page" &amp;&amp; context.Operation.Id != "unsubscribe")
+        var operation = context.Operation.Id;
+        var isUnsubscribe = operation == "unsubscribe-page" || operation == "unsubscribe";
+        var isOptIn = operation == "optin-page" || operation == "optin-confirm";
+        if (!isUnsubscribe &amp;&amp; !isOptIn)
         {
           return false;
         }
 
         const string uuidPattern = @"\A[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\z";
         var parameters = context.Request.MatchedParameters;
-        return !parameters.ContainsKey("campUUID") || !parameters.ContainsKey("subUUID")
-          || !System.Text.RegularExpressions.Regex.IsMatch(parameters["campUUID"], uuidPattern)
-          || !System.Text.RegularExpressions.Regex.IsMatch(parameters["subUUID"], uuidPattern);
+        return !parameters.ContainsKey("subUUID")
+          || !System.Text.RegularExpressions.Regex.IsMatch(parameters["subUUID"], uuidPattern)
+          || (isUnsubscribe &amp;&amp; (!parameters.ContainsKey("campUUID")
+            || !System.Text.RegularExpressions.Regex.IsMatch(parameters["campUUID"], uuidPattern)));
       }'>
         <return-response>
           <set-status code="404" reason="Not Found" />
