@@ -50,3 +50,15 @@ variable "enable_auth_send" {
   description = "Enable auth on RTP send API"
   default     = true
 }
+
+variable "activation_rate_limit_calls" {
+  type        = number
+  description = "Maximum number of repeated non-transient error responses allowed per client IP, operation and status code within the renewal period"
+  default     = 10
+}
+
+variable "activation_rate_limit_renewal_period" {
+  type        = number
+  description = "Rate-limit renewal window in seconds for activation, deactivation and takeover operations"
+  default     = 60
+}
