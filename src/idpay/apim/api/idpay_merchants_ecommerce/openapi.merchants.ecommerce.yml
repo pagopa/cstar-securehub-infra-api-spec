@@ -307,9 +307,9 @@ paths:
         - transaction
       summary: "Anteprima pagamento"
       description: |
-        Anteprima pagamento con payload V2.
+        Anteprima pagamento con payload V2. Omettere `X-API-Version` o inviare `2` per ricevere la risposta precedente; inviare `3` per includere `trxEndDate`.
         - schema request: `PreviewPaymentRequestV2DTO`
-        - schema response: `PreviewPaymentResponseV2DTO`
+        - schema response: `PreviewPaymentResponseV2DTO` senza header o con versione `2`; `PreviewPaymentResponseV3DTO` con versione `3`.
       operationId: previewPaymentBonusElettrodomestici
       deprecated: true
       parameters:
@@ -321,6 +321,15 @@ paths:
             type: string
             maxLength: 24
             pattern: "^[a-zA-Z0-9]+$"
+        - name: X-API-Version
+          in: header
+          description: "Usare 3 per includere trxEndDate; omettere o usare 2 per la risposta precedente"
+          required: false
+          schema:
+            type: string
+            enum:
+              - "2"
+              - "3"
       requestBody:
         description: "Request anteprima pagamento (V2)"
         required: true
@@ -337,7 +346,7 @@ paths:
                     customField: "customValue"
       responses:
         "200":
-          description: "Risposta anteprima pagamento (V2)"
+          description: "Risposta anteprima pagamento selezionata da X-API-Version"
           headers:
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
@@ -350,13 +359,29 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
+                anyOf:
+                  - $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
+                  - $ref: "#/components/schemas/PreviewPaymentResponseV3DTO"
               examples:
                 v2:
                   summary: "Risposta anteprima pagamento V2"
                   value:
                     trxCode: "cmhszi7u"
                     trxDate: "2025-10-24T12:36:00.725+00:00"
+                    status: "AUTHORIZED"
+                    originalAmountCents: 133400
+                    rewardCents: 10000
+                    residualAmountCents: 123400
+                    userId: "RSSMRA85M01H501U"
+                    additionalProperties:
+                      customField: "validatedCustomValue"
+                    extendedAuthorization: true
+                v3:
+                  summary: "Risposta anteprima pagamento V3"
+                  value:
+                    trxCode: "cmhszi7u"
+                    trxDate: "2025-10-24T12:36:00.725+00:00"
+                    trxEndDate: "2025-10-24T12:51:00.725+00:00"
                     status: "AUTHORIZED"
                     originalAmountCents: 133400
                     rewardCents: 10000
@@ -478,9 +503,9 @@ paths:
         - transaction
       summary: "Anteprima pagamento"
       description: |
-        Anteprima pagamento con payload V2.
+        Anteprima pagamento con payload V2. Omettere `X-API-Version` o inviare `2` per ricevere la risposta precedente; inviare `3` per includere `trxEndDate`.
         - schema request: `PreviewPaymentRequestV2DTO`
-        - schema response: `PreviewPaymentResponseV2DTO`
+        - schema response: `PreviewPaymentResponseV2DTO` senza header o con versione `2`; `PreviewPaymentResponseV3DTO` con versione `3`.
       operationId: previewPayment
       parameters:
         - name: trxCode
@@ -491,6 +516,15 @@ paths:
             type: string
             maxLength: 24
             pattern: "^[a-zA-Z0-9]+$"
+        - name: X-API-Version
+          in: header
+          description: "Usare 3 per includere trxEndDate; omettere o usare 2 per la risposta precedente"
+          required: false
+          schema:
+            type: string
+            enum:
+              - "2"
+              - "3"
       requestBody:
         description: "Request anteprima pagamento (V2)"
         required: true
@@ -507,7 +541,7 @@ paths:
                     customField: "customValue"
       responses:
         "200":
-          description: "Risposta anteprima pagamento (V2)"
+          description: "Risposta anteprima pagamento selezionata da X-API-Version"
           headers:
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
@@ -520,13 +554,29 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
+                anyOf:
+                  - $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
+                  - $ref: "#/components/schemas/PreviewPaymentResponseV3DTO"
               examples:
                 v2:
                   summary: "Risposta anteprima pagamento V2"
                   value:
                     trxCode: "cmhszi7u"
                     trxDate: "2025-10-24T12:36:00.725+00:00"
+                    status: "AUTHORIZED"
+                    originalAmountCents: 133400
+                    rewardCents: 10000
+                    residualAmountCents: 123400
+                    userId: "RSSMRA85M01H501U"
+                    additionalProperties:
+                      customField: "validatedCustomValue"
+                    extendedAuthorization: true
+                v3:
+                  summary: "Risposta anteprima pagamento V3"
+                  value:
+                    trxCode: "cmhszi7u"
+                    trxDate: "2025-10-24T12:36:00.725+00:00"
+                    trxEndDate: "2025-10-24T12:51:00.725+00:00"
                     status: "AUTHORIZED"
                     originalAmountCents: 133400
                     rewardCents: 10000
@@ -2818,6 +2868,17 @@ components:
           type: boolean
           description: "True, se l'autorizzazione è estesa"
           example: true
+    PreviewPaymentResponseV3DTO:
+      allOf:
+        - $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
+        - type: object
+          properties:
+            trxEndDate:
+              type: string
+              format: date-time
+              description: "Data di fine della transazione"
+              maxLength: 255
+              example: "2025-10-24T12:51:00.725+00:00"
     ProductListDTO:
       type: object
       properties:
