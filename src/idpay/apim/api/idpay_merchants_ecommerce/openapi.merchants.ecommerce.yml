@@ -2804,9 +2804,6 @@ components:
         - amountCents
     PreviewPaymentResponseV2DTO:
       type: object
-      not:
-        required:
-          - trxEndDate
       properties:
         trxCode:
           type: string
