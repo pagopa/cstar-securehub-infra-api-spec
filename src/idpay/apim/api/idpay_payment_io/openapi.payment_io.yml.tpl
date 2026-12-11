@@ -19,26 +19,77 @@ paths:
       tags:
         - payment
       summary: 'ENG: Create a transaction ID - IT: Creazione della Transazione'
-      description: "Create a transaction"
+      description: >-
+        Creates a barcode voucher. Requests without X-API-Version or with v1 use the initial wallet budget.
+        With v2, the available wallet balance is used unless the initiative enables dynamic vouchers and a valid amount is supplied.
       operationId: createBarCodeTransaction
       parameters:
-        - $ref: '#/components/parameters/ApiVersionHeader'
+        - $ref: '#/components/parameters/BarcodeCreationApiVersionHeader'
       requestBody:
-        description: 'ENG: Id of the iniziative - IT: Identificativo dell''iniziativa'
+        description: 'ENG: Initiative ID and optional voucher amount - IT: Identificativo dell''iniziativa e importo facoltativo del voucher'
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/TransactionBarCodeRequest'
-            example:
-              initiativeId: "InitiativeId"
+            examples:
+              legacy:
+                summary: Initial wallet budget with v1 or no version header
+                value:
+                  initiativeId: InitiativeId
+              availableBalance:
+                summary: Available wallet balance with v2
+                value:
+                  initiativeId: InitiativeId
+              requestedAmount:
+                summary: Requested voucher amount with v2
+                value:
+                  initiativeId: InitiativeId
+                  voucherAmountCents: 1000
       responses:
         '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TransactionBarCodeResponse'
+                $ref: '#/components/schemas/TransactionBarCodeCreationResponse'
+              examples:
+                legacy:
+                  summary: Initial wallet budget with v1 or no version header
+                  value:
+                    id: 5baf1cab-6b5c-4bd7-a957-c9df9c2c9c3d_BARCODE_1759482361234
+                    trxCode: ABC123
+                    initiativeId: InitiativeId
+                    initiativeName: Bonus
+                    trxDate: '2026-10-03T11:46:01+02:00'
+                    trxExpirationSeconds: 300
+                    voucherAmountCents: 7000
+                    residualBudgetCents: 7000
+                    status: CREATED
+                availableBalance:
+                  summary: Available wallet balance with v2
+                  value:
+                    id: 5baf1cab-6b5c-4bd7-a957-c9df9c2c9c3d_BARCODE_1759482361234
+                    trxCode: ABC123
+                    initiativeId: InitiativeId
+                    initiativeName: Bonus
+                    trxDate: '2026-10-03T11:46:01+02:00'
+                    trxExpirationSeconds: 300
+                    voucherAmountCents: 5000
+                    residualBudgetCents: 5000
+                    status: CREATED
+                requestedAmount:
+                  summary: Requested voucher amount with v2
+                  value:
+                    id: 5baf1cab-6b5c-4bd7-a957-c9df9c2c9c3d_BARCODE_1759482361234
+                    trxCode: ABC123
+                    initiativeId: InitiativeId
+                    initiativeName: Bonus
+                    trxDate: '2026-10-03T11:46:01+02:00'
+                    trxExpirationSeconds: 900
+                    voucherAmountCents: 1000
+                    residualBudgetCents: 5000
+                    status: CREATED
           headers:
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
@@ -54,9 +105,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TransactionErrorDTO'
-              example:
-                code: PAYMENT_INVALID_REQUEST
-                message: "Required initiativeId is not present"
+              examples:
+                unsupportedVersion:
+                  value:
+                    code: PAYMENT_INVALID_REQUEST
+                    message: Unsupported X-API-Version for barcode creation
+                invalidRequest:
+                  value:
+                    code: PAYMENT_INVALID_REQUEST
+                    message: Provide a valid initiativeId and an integer voucher amount in cents
+                nonPositiveAmount:
+                  value:
+                    code: PAYMENT_AMOUNT_NOT_VALID
+                    message: The voucher amount must be positive
           headers:
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
@@ -80,14 +141,24 @@ paths:
             Retry-After:
               $ref: "#/components/headers/Retry-After"
         '403':
-          description: User not onboarded
+          description: User cannot create the requested voucher
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TransactionErrorDTO'
-              example:
-                code: PAYMENT_USER_NOT_ONBOARDED
-                message: "User not onboarded"
+              examples:
+                userNotOnboarded:
+                  value:
+                    code: PAYMENT_USER_NOT_ONBOARDED
+                    message: User not onboarded
+                amountExceedsBalance:
+                  value:
+                    code: PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE
+                    message: The requested voucher amount exceeds the available wallet balance
+                budgetExhausted:
+                  value:
+                    code: PAYMENT_BUDGET_EXHAUSTED
+                    message: Budget exhausted for the current user and initiative
           headers:
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
@@ -151,7 +222,9 @@ paths:
       tags:
         - payment
       summary: 'ENG: Retrieve the active transaction - IT: Recupera la transazione attiva'
-      description: 'Retrieve a transaction'
+      description: >-
+        Retrieves the active barcode. trxExpirationSeconds is the total duration between trxDate and trxEndDate.
+        Transactions without usable saved dates use the default duration.
       operationId: retrievectiveBarCodeTransaction
       parameters:
         - $ref: '#/components/parameters/ApiVersionHeader'
@@ -418,6 +491,15 @@ components:
         enum: [v1]
         example: v1
         default: v1
+    BarcodeCreationApiVersionHeader:
+      name: X-API-Version
+      in: header
+      description: Selects legacy barcode creation (v1 or omitted) or dynamic voucher creation (v2).
+      required: false
+      schema:
+        type: string
+        enum: [v1, v2]
+        default: v1
     InitiativeIdPath:
       name: initiativeId
       in: path
@@ -483,6 +565,7 @@ components:
             - PAYMENT_ALREADY_AUTHORIZED
             - PAYMENT_ALREADY_CANCELLED
             - PAYMENT_BUDGET_EXHAUSTED
+            - PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE
             - PAYMENT_GENERIC_REJECTED
             - PAYMENT_TOO_MANY_REQUESTS
             - PAYMENT_GENERIC_ERROR
@@ -508,6 +591,7 @@ components:
             PAYMENT_ALREADY_AUTHORIZED: transaction already authorized,
             PAYMENT_ALREADY_CANCELLED: transaction already cancelled,
             PAYMENT_BUDGET_EXHAUSTED: budget exhausted,
+            PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE: requested voucher amount exceeds the available wallet balance,
             PAYMENT_GENERIC_REJECTED: generic rejected error (transaction
             rejected), PAYMENT_TOO_MANY_REQUESTS: too many request, retry,
             PAYMENT_GENERIC_ERROR: application error (connection microservice
@@ -534,7 +618,9 @@ components:
             PAYMENT_INITIATIVE_NOT_DISCOUNT: iniziativa non è di tipo a sconto,
             PAYMENT_ALREADY_AUTHORIZED: transazione già autorizzata,
             PAYMENT_ALREADY_CANCELLED: transazione già cancellata,
-            PAYMENT_BUDGET_EXHAUSTED: budget esaurito, PAYMENT_GENERIC_REJECTED:
+            PAYMENT_BUDGET_EXHAUSTED: budget esaurito,
+            PAYMENT_VOUCHER_AMOUNT_EXCEEDS_BALANCE: importo del voucher superiore al saldo disponibile,
+            PAYMENT_GENERIC_REJECTED:
             errore generico, transazione rigettata, PAYMENT_TOO_MANY_REQUESTS:
             troppe richieste, riprovare, PAYMENT_GENERIC_ERROR: errore generico
             (errore nella connessione ad un microservizio),
@@ -571,6 +657,27 @@ components:
           maxLength: 24
           pattern: "^[a-zA-Z0-9]+$"
           description: 'ENG: Initiative ID - IT: Identificativo dell''iniziativa'
+        voucherAmountCents:
+          type: integer
+          format: int64
+          minimum: 1
+          nullable: true
+          description: >-
+            ENG: Requested amount in cents with v2 when dynamic vouchers are enabled. If omitted or null, v2 uses the available wallet balance.
+            IT: Importo richiesto in centesimi con v2 per le iniziative con voucher dinamico abilitato. Se omesso o null, v2 usa il saldo disponibile.
+    TransactionBarCodeCreationResponse:
+      allOf:
+        - $ref: '#/components/schemas/TransactionBarCodeResponse'
+        - type: object
+          properties:
+            voucherAmountCents:
+              type: integer
+              format: int64
+              minimum: 1
+              nullable: true
+              description: 'ENG: Issued voucher amount in cents, always returned by v2 - IT: Importo emesso in centesimi, sempre restituito da v2'
+            residualBudgetCents:
+              description: 'ENG: Initial wallet budget with v1, available balance at creation with v2 - IT: Budget iniziale del Wallet con v1, saldo alla creazione con v2'
     TransactionBarCodeResponse:
       type: object
       required:
