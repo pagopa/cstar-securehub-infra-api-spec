@@ -2890,9 +2890,8 @@ components:
         recipientId:
           type: string
           description: "Italian Tax Code (Codice Fiscale) of the recipient"
-          pattern: "^[A-Z0-9]{16}$"
-          minLength: 16
-          maxLength: 16
+          minLength: 1
+          maxLength: 100
           example: "RSSMRA85T10H501Z"
 
     TppDTOUpdateState:
