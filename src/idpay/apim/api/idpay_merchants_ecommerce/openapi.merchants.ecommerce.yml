@@ -359,7 +359,7 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
+                anyOf:
                   - $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
                   - $ref: "#/components/schemas/PreviewPaymentResponseV3DTO"
               examples:
@@ -554,7 +554,7 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
+                anyOf:
                   - $ref: "#/components/schemas/PreviewPaymentResponseV2DTO"
                   - $ref: "#/components/schemas/PreviewPaymentResponseV3DTO"
               examples:
