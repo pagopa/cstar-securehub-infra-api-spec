@@ -40,4 +40,3 @@ This policy rate-limits repeated non-transient 4xx responses per client IP, oper
     increment-condition="@(context.Response.StatusCode == 415)"
     retry-after-header-name="Retry-After" />
 </fragment>
-
