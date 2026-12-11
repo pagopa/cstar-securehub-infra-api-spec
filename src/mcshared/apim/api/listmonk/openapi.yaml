@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Listmonk subscription flows
+  title: Listmonk public flows
   version: 1.0.0
-  description: Public signup, email confirmation, unsubscription, and subscriber privacy flows for Listmonk v6.2.0.
+  description: Subscription flows and the browser view of campaign emails for Listmonk v6.2.0.
 servers:
   - url: https://api-mcshared.dev.cstar.pagopa.it/listmonk
     description: DEV
@@ -172,6 +172,29 @@ paths:
           description: The request could not be processed.
         '404':
           $ref: '#/components/responses/NotFound'
+  /campaign/{campUUID}/{subUUID}:
+    parameters:
+      - name: campUUID
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: subUUID
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: campaign-view
+      summary: Open the campaign email in a browser
+      description: Renders the campaign email as HTML for the identified subscriber.
+      responses:
+        '200':
+          $ref: '#/components/responses/HtmlPage'
+        '404':
+          description: The campaign or subscriber could not be found, or the link is invalid.
   /public/static/style.css:
     get:
       operationId: public-style

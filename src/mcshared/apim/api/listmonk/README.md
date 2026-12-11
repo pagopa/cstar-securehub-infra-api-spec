@@ -2,9 +2,10 @@
 
 The `mcshared` listener on Application Gateway routes `/listmonk/*` to APIM
 in DEV, UAT and PROD. APIM matches the method and path against the explicit OpenAPI
-operations under `/subscription/` and the five assets used by their pages.
-The policy checks subscriber UUIDs and the campaign UUID where required before
-forwarding requests to the private ingress.
+operations under `/subscription/`, the five assets used by their pages, and
+`GET /campaign/{campUUID}/{subUUID}` for the campaign email's browser view.
+The policy checks both UUIDs for the campaign view before forwarding the
+request to the private ingress.
 
 | Environment | Public URL |
 | --- | --- |
@@ -28,8 +29,8 @@ forwarding requests to the private ingress.
    the environment's public URL after the route is available. Apply the
    settings and confirm the private admin page still works.
 
-Listmonk also uses the root URL for tracking, hosted campaign views and
-archives. Review the instance and its campaign templates before switching it.
+Listmonk also uses the root URL for tracking and archives. Review the
+instance and its campaign templates before switching it.
 Keep the default logo and favicon, or configure URLs reachable from Internet.
 The ALTCHA configuration requires two routes outside this contract,
 `/api/public/captcha/altcha` and `/public/static/altcha.umd.js`.
@@ -47,6 +48,8 @@ The ALTCHA configuration requires two routes outside this contract,
   the unsubscribe link from the delivered email on a connection without VPN.
   Verify that the link uses the environment's host and prefix, its assets load,
   and the subscription is still confirmed after opening the page.
+- Open the campaign's browser link (`MessageURL`) from a test email without VPN.
+  Check that it displays the personalized campaign HTML.
 - Submit the form and confirm the test list's subscription status is
   `unsubscribed` in the private console. If List-Unsubscribe headers are enabled,
   also check the mail client's one-click flow with a separate test subscriber.
@@ -55,12 +58,14 @@ The ALTCHA configuration requires two routes outside this contract,
   email and removal of the test subscriber after erasure, respectively.
 - Confirm public requests to `/listmonk/admin`, `/listmonk/api/subscribers`,
   unknown subscription routes, tracking and unlisted assets are rejected by
-  APIM before reaching the ingress. Check malformed UUIDs and unlisted methods,
-  including GET for the POST-only export and erasure operations.
+  APIM before reaching the ingress. Include the campaign tracking pixel
+  (`/campaign/{campUUID}/{subUUID}/px.png`) and unsupported methods on the
+  campaign view. Check malformed UUIDs and GET on POST-only privacy operations.
 - Verify that Keycloak on the shared listener still works and that the Listmonk
   console and authenticated API are reachable from the internal network.
-- Record status codes, the Listmonk version and test outcomes. Treat the full
-  opt-in and unsubscribe URLs and their subscriber identifiers as sensitive.
+- Record status codes, the Listmonk version and test outcomes. Treat full
+  opt-in, unsubscribe and campaign view URLs and their subscriber identifiers
+  as sensitive.
 
 Review the Terraform plans for `src/mcshared` and `src/core` before deployment.
 Validate the imported operations, policy and routing in each target environment.

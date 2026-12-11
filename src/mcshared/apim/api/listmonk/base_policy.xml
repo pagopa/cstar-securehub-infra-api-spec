@@ -4,8 +4,9 @@
     <choose>
       <when condition='@{
         var operation = context.Operation.Id;
-        var isUnsubscribe = operation == "unsubscribe-page" || operation == "unsubscribe";
-        var requiresSubscriber = isUnsubscribe
+        var requiresCampaign = operation == "unsubscribe-page" || operation == "unsubscribe"
+          || operation == "campaign-view";
+        var requiresSubscriber = requiresCampaign
           || operation == "optin-page" || operation == "optin-confirm"
           || operation == "subscription-export" || operation == "subscription-wipe";
         if (!requiresSubscriber)
@@ -17,7 +18,7 @@
         var parameters = context.Request.MatchedParameters;
         return !parameters.ContainsKey("subUUID")
           || !System.Text.RegularExpressions.Regex.IsMatch(parameters["subUUID"], uuidPattern)
-          || (isUnsubscribe &amp;&amp; (!parameters.ContainsKey("campUUID")
+          || (requiresCampaign &amp;&amp; (!parameters.ContainsKey("campUUID")
             || !System.Text.RegularExpressions.Regex.IsMatch(parameters["campUUID"], uuidPattern)));
       }'>
         <return-response>
