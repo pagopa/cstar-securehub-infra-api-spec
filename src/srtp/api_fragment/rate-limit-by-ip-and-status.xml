@@ -1,0 +1,43 @@
+<!--
+This policy rate-limits repeated non-transient 4xx responses per client IP, operation and HTTP status code.
+409 Conflict is excluded because POST /activations uses it to initiate takeover flows.
+-->
+<fragment>
+  <rate-limit-by-key
+    calls="${rate_limit_calls}"
+    renewal-period="${rate_limit_renewal_period}"
+    counter-key="@(context.Request.IpAddress + &quot;-&quot; + context.Operation.Id + &quot;-400&quot;)"
+    increment-condition="@(context.Response.StatusCode == 400)"
+    retry-after-header-name="Retry-After" />
+  <rate-limit-by-key
+    calls="${rate_limit_calls}"
+    renewal-period="${rate_limit_renewal_period}"
+    counter-key="@(context.Request.IpAddress + &quot;-&quot; + context.Operation.Id + &quot;-401&quot;)"
+    increment-condition="@(context.Response.StatusCode == 401)"
+    retry-after-header-name="Retry-After" />
+  <rate-limit-by-key
+    calls="${rate_limit_calls}"
+    renewal-period="${rate_limit_renewal_period}"
+    counter-key="@(context.Request.IpAddress + &quot;-&quot; + context.Operation.Id + &quot;-403&quot;)"
+    increment-condition="@(context.Response.StatusCode == 403)"
+    retry-after-header-name="Retry-After" />
+  <rate-limit-by-key
+    calls="${rate_limit_calls}"
+    renewal-period="${rate_limit_renewal_period}"
+    counter-key="@(context.Request.IpAddress + &quot;-&quot; + context.Operation.Id + &quot;-404&quot;)"
+    increment-condition="@(context.Response.StatusCode == 404)"
+    retry-after-header-name="Retry-After" />
+  <rate-limit-by-key
+    calls="${rate_limit_calls}"
+    renewal-period="${rate_limit_renewal_period}"
+    counter-key="@(context.Request.IpAddress + &quot;-&quot; + context.Operation.Id + &quot;-406&quot;)"
+    increment-condition="@(context.Response.StatusCode == 406)"
+    retry-after-header-name="Retry-After" />
+  <rate-limit-by-key
+    calls="${rate_limit_calls}"
+    renewal-period="${rate_limit_renewal_period}"
+    counter-key="@(context.Request.IpAddress + &quot;-&quot; + context.Operation.Id + &quot;-415&quot;)"
+    increment-condition="@(context.Response.StatusCode == 415)"
+    retry-after-header-name="Retry-After" />
+</fragment>
+

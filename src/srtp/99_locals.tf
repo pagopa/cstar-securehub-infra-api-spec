@@ -486,14 +486,42 @@ locals {
         selfcare_product_id        = local.selfcare_product_id
         selfcare_subject           = local.selfcare_subject
       })
+    },
+    rtp-rate-limit-non-transient-errors = {
+      description = "Rate limit repeated non-transient 4xx errors per client IP, operation and status code"
+      format      = "xml"
+      value = templatefile("./api_fragment/rate-limit-by-ip-and-status.xml", {
+        rate_limit_calls          = var.activation_rate_limit_calls
+        rate_limit_renewal_period = var.activation_rate_limit_renewal_period
+      })
     }
   }
 
   api_operation_policy = merge(
     {
       activate = {
-        api_name    = "rtp-activation"
-        xml_content = templatefile("./api/pagopa/activation_policy.xml", {})
+        api_name = "rtp-activation"
+        xml_content = templatefile("./api/pagopa/activation_policy.xml", {
+          rate_limit_fragment_id    = "rtp-rate-limit-non-transient-errors"
+          rate_limit_calls          = var.activation_rate_limit_calls
+          rate_limit_renewal_period = var.activation_rate_limit_renewal_period
+        })
+      }
+      deleteActivation = {
+        api_name = "rtp-activation"
+        xml_content = templatefile("./api/pagopa/activation_policy.xml", {
+          rate_limit_fragment_id    = "rtp-rate-limit-non-transient-errors"
+          rate_limit_calls          = var.activation_rate_limit_calls
+          rate_limit_renewal_period = var.activation_rate_limit_renewal_period
+        })
+      }
+      takeoverActivation = {
+        api_name = "rtp-activation"
+        xml_content = templatefile("./api/pagopa/activation_policy.xml", {
+          rate_limit_fragment_id    = "rtp-rate-limit-non-transient-errors"
+          rate_limit_calls          = var.activation_rate_limit_calls
+          rate_limit_renewal_period = var.activation_rate_limit_renewal_period
+        })
       }
       getPayeesConsents = {
         api_name    = "rtp-payees"
