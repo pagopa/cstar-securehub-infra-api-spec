@@ -5,6 +5,11 @@ info:
   description: Public signup, email confirmation, unsubscription, and subscriber privacy flows for Listmonk v6.2.0.
 servers:
   - url: https://api-mcshared.dev.cstar.pagopa.it/listmonk
+    description: DEV
+  - url: https://api-mcshared.uat.cstar.pagopa.it/listmonk
+    description: UAT
+  - url: https://api-mcshared.cstar.pagopa.it/listmonk
+    description: PROD
 security: []
 paths:
   /subscription/form:

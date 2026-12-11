@@ -1,27 +1,32 @@
 # Listmonk public subscription rollout
 
-The DEV public URL is `https://api-mcshared.dev.cstar.pagopa.it/listmonk`.
-The existing `mcshared` listener on Application Gateway routes `/listmonk/*` to
-APIM in DEV. APIM matches the method and path against the explicit OpenAPI
+The `mcshared` listener on Application Gateway routes `/listmonk/*` to APIM
+in DEV, UAT and PROD. APIM matches the method and path against the explicit OpenAPI
 operations under `/subscription/` and the five assets used by their pages.
 The policy checks subscriber UUIDs and the campaign UUID where required before
 forwarding requests to the private ingress.
 
-## Configure DEV
+| Environment | Public URL |
+| --- | --- |
+| DEV | `https://api-mcshared.dev.cstar.pagopa.it/listmonk` |
+| UAT | `https://api-mcshared.uat.cstar.pagopa.it/listmonk` |
+| PROD | `https://api-mcshared.cstar.pagopa.it/listmonk` |
+
+## Configure each environment
 
 1. Verify the Listmonk image deployed in AKS and confirm that APIM can resolve and
    reach the private ingress using its DNS name and a valid TLS certificate.
-2. Verify that the existing DEV rule for the `mcshared` listener in
-   `cstar-infrastructure/src/core` routes `/listmonk/*` to APIM.
+2. Verify that the `mcshared` listener in `cstar-infrastructure/src/core`
+   routes `/listmonk/*` to APIM in the target environment.
 3. Check the feature settings from the private Listmonk console. The public form
    requires `app.enable_public_subscription_page` and an active public list.
    Export and erasure require `privacy.allow_export` and `privacy.allow_wipe`,
    respectively. Listmonk also controls the preferences and blocklist options
    on the unsubscribe page through its privacy settings.
-4. Deploy the DEV APIM API from `cstar-securehub-infra-api-spec/src/mcshared`.
+4. Deploy the APIM API from `cstar-securehub-infra-api-spec/src/mcshared`.
    In the private Listmonk console, set **Settings → General → Root URL** to
-   the DEV public URL after the route is available. Apply the settings and
-   confirm the private admin page still works.
+   the environment's public URL after the route is available. Apply the
+   settings and confirm the private admin page still works.
 
 Listmonk also uses the root URL for tracking, hosted campaign views and
 archives. Review the instance and its campaign templates before switching it.
@@ -40,7 +45,7 @@ The ALTCHA configuration requires two routes outside this contract,
   the page assets.
 - Send a campaign to a confirmed test subscriber on a dedicated test list. Open
   the unsubscribe link from the delivered email on a connection without VPN.
-  Verify that the link uses the DEV host and prefix, the page and its assets load,
+  Verify that the link uses the environment's host and prefix, its assets load,
   and the subscription is still confirmed after opening the page.
 - Submit the form and confirm the test list's subscription status is
   `unsubscribed` in the private console. If List-Unsubscribe headers are enabled,
@@ -57,5 +62,5 @@ The ALTCHA configuration requires two routes outside this contract,
 - Record status codes, the Listmonk version and test outcomes. Treat the full
   opt-in and unsubscribe URLs and their subscriber identifiers as sensitive.
 
-Run the Terraform review for `src/mcshared` before deployment. Validate the
-imported operations and policy in DEV before considering another environment.
+Review the Terraform plans for `src/mcshared` and `src/core` before deployment.
+Validate the imported operations, policy and routing in each target environment.

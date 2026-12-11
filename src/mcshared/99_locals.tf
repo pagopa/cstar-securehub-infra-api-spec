@@ -21,11 +21,6 @@ locals {
 
 locals {
   apis = {
-    for name, api in local.api_definitions : name => api
-    if name != "listmonk" || var.env == "dev"
-  }
-
-  api_definitions = {
     # Keycloak ITN
     auth = {
       display_name          = "McShared Keycloak Auth ITN"
