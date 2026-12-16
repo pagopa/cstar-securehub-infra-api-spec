@@ -225,10 +225,12 @@ paths:
       description: >-
         Retrieves the active barcode. trxExpirationSeconds is the total duration between trxDate and trxEndDate.
         Transactions without usable saved dates use the default duration.
+        Expired transactions (trxEndDate in the past) are ignored.
       operationId: retrievectiveBarCodeTransaction
       parameters:
         - $ref: '#/components/parameters/ApiVersionHeader'
         - $ref: '#/components/parameters/InitiativeIdPath'
+        - $ref: '#/components/parameters/BarCodeRetrieveModeQuery'
       responses:
         '200':
           description: OK
@@ -500,6 +502,15 @@ components:
         type: string
         enum: [v1, v2]
         default: v1
+    BarCodeRetrieveModeQuery:
+      name: mode
+      in: query
+      required: false
+      description: 'ENG: Selection of the CREATED voucher to return, OLDEST (default) or LATEST - IT: Criterio di selezione del voucher in stato CREATED, OLDEST (default) o LATEST'
+      schema:
+        type: string
+        enum: [OLDEST, LATEST]
+        default: OLDEST
     InitiativeIdPath:
       name: initiativeId
       in: path
