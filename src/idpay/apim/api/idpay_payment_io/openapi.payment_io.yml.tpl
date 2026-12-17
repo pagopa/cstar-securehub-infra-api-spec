@@ -225,10 +225,11 @@ paths:
       description: >-
         Retrieves the active barcode. trxExpirationSeconds is the total duration between trxDate and trxEndDate.
         Transactions without usable saved dates use the default duration.
-        Expired transactions (trxEndDate in the past) are ignored.
+        Requests without X-API-Version or with v1 return the oldest CREATED voucher without filtering by expiration.
+        With v2, expired CREATED vouchers (trxEndDate in the past) are ignored and mode selects OLDEST (default) or LATEST.
       operationId: retrievectiveBarCodeTransaction
       parameters:
-        - $ref: '#/components/parameters/ApiVersionHeader'
+        - $ref: '#/components/parameters/BarcodeRetrieveApiVersionHeader'
         - $ref: '#/components/parameters/InitiativeIdPath'
         - $ref: '#/components/parameters/BarCodeRetrieveModeQuery'
       responses:
@@ -253,9 +254,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TransactionErrorDTO'
-              example:
-                code: PAYMENT_INVALID_REQUEST
-                message: Required initiativeId is not present
+              examples:
+                missingInitiativeId:
+                  value:
+                    code: PAYMENT_INVALID_REQUEST
+                    message: Required initiativeId is not present
+                unsupportedVersion:
+                  value:
+                    code: PAYMENT_INVALID_REQUEST
+                    message: Unsupported X-API-Version for barcode retrieve
+                unsupportedMode:
+                  value:
+                    code: PAYMENT_INVALID_REQUEST
+                    message: Unsupported mode parameter for barcode retrieve
           headers:
             Access-Control-Allow-Origin:
               $ref: '#/components/headers/Access-Control-Allow-Origin'
@@ -502,11 +513,20 @@ components:
         type: string
         enum: [v1, v2]
         default: v1
+    BarcodeRetrieveApiVersionHeader:
+      name: X-API-Version
+      in: header
+      description: Selects legacy active barcode retrieval (v1 or omitted) or v2 retrieval with expiration filtering and mode selection.
+      required: false
+      schema:
+        type: string
+        enum: [v1, v2]
+        default: v1
     BarCodeRetrieveModeQuery:
       name: mode
       in: query
       required: false
-      description: 'ENG: Selection of the CREATED voucher to return, OLDEST (default) or LATEST - IT: Criterio di selezione del voucher in stato CREATED, OLDEST (default) o LATEST'
+      description: 'ENG: Selection of the active CREATED voucher to return when X-API-Version is v2, OLDEST (default) or LATEST. Ignored for v1 or omitted version header - IT: Criterio di selezione del voucher attivo in stato CREATED con X-API-Version v2, OLDEST (default) o LATEST. Ignorato con v1 o senza header di versione'
       schema:
         type: string
         enum: [OLDEST, LATEST]
