@@ -1206,6 +1206,270 @@ paths:
               example:
                 code: POINT_OF_SALE_GENERIC_ERROR
                 message: An error occurred during file reading
+  /initiatives/{initiativeId}/file-processing-requests:
+    post:
+      tags:
+        - file-processing-requests
+      summary: Upload and validate operator file
+      description: "ENG: Uploads and validates a CSV file for file processing requests and starts backend processing. <br> IT: Carica e valida un file CSV per le richieste di processamento e avvia l'elaborazione backend."
+      operationId: uploadFileProcessingRequest
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - requestType
+                - file
+              properties:
+                requestType:
+                  type: string
+                  enum:
+                    - TRANSACTIONS_REVOKE
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "202":
+          description: Accepted - request taken in charge
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                    example: IN_PROCESS
+                  requestFileName:
+                    type: string
+                  requestDate:
+                    type: string
+                    format: date-time
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileProcessingRequestErrorDTO"
+        "401":
+          description: Authentication failed
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileProcessingRequestErrorDTO"
+    get:
+      tags:
+        - file-processing-requests
+      summary: Retrieve file processing requests history
+      description: "ENG: Retrieves the paginated list of file processing requests for the initiative. <br> IT: Recupera la lista paginata delle richieste di processamento file per l'iniziativa."
+      operationId: getFileProcessingRequests
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - TRANSACTIONS_REVOKE
+        - name: page
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+        - name: size
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            default: requestDate
+        - name: direction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - ASC
+              - DESC
+            default: DESC
+      responses:
+        "200":
+          description: Successful response with paginated file processing requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fileProcessingRequests:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        requestType:
+                          type: string
+                        initiativeId:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                            - IN_PROCESS
+                            - COMPLETE
+                            - PARTIAL
+                        requestFileName:
+                          type: string
+                        originalFileName:
+                          type: string
+                          nullable: true
+                        requestDate:
+                          type: string
+                          format: date-time
+                        elaborationDate:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        merchantId:
+                          type: string
+                        businessName:
+                          type: string
+                        requestedItemsCount:
+                          type: integer
+                          format: int64
+                        processedItemsCount:
+                          type: integer
+                          format: int64
+                        operatorLevel:
+                          type: string
+                          nullable: true
+                        reportFileName:
+                          type: string
+                          nullable: true
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileProcessingRetrievalErrorDTO"
+        "401":
+          description: Authentication failed
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileProcessingRetrievalErrorDTO"
+  /initiatives/{initiativeId}/file-processing-requests/{requestId}/request-file/download:
+    get:
+      tags:
+        - file-processing-requests
+      summary: Download uploaded request file
+      description: "ENG: Returns a temporary URL to download the request file uploaded by the operator. <br> IT: Restituisce un URL temporaneo per scaricare il file caricato dall'operatore."
+      operationId: downloadFileProcessingRequestFile
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response with temporary download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+        "400":
+          description: Bad request
+        "401":
+          description: Authentication failed
+        "404":
+          description: Request file not found
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
+  /initiatives/{initiativeId}/file-processing-requests/{requestId}/report-file/download:
+    get:
+      tags:
+        - file-processing-requests
+      summary: Download processing report file
+      description: "ENG: Returns a temporary URL to download the report file generated after file processing, when available. <br> IT: Restituisce un URL temporaneo per scaricare il file report degli esiti di elaborazione, quando disponibile."
+      operationId: downloadFileProcessingReportFile
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response with temporary download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+        "400":
+          description: Bad request
+        "401":
+          description: Authentication failed
+        "404":
+          description: Report file not found
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
 components:
   headers:
     X-RateLimit-Limit:
@@ -2741,6 +3005,72 @@ components:
         - startPeriod
         - endPeriod
         - reportType
+    FileProcessingRequestErrorDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - FILE_PROCESSING_INVALID_FORMAT
+            - FILE_PROCESSING_EMPTY_FILE
+            - FILE_PROCESSING_INVALID_HEADER
+            - FILE_PROCESSING_FILE_LIMIT_EXCEEDED
+            - FILE_PROCESSING_INCONSISTENT_MERCHANT_ID
+            - FILE_PROCESSING_MERCHANT_NOT_FOUND
+            - FILE_PROCESSING_INVALID_REQUEST_TYPE
+            - FILE_PROCESSING_TECHNICAL_ERROR
+          description: >-
+            "ENG: Error code:<br>
+            FILE_PROCESSING_INVALID_FORMAT: the file must be of CSV extension<br>
+            FILE_PROCESSING_EMPTY_FILE: the uploaded file is empty<br>
+            FILE_PROCESSING_INVALID_HEADER: the CSV file headers are not coherent with the template<br>
+            FILE_PROCESSING_FILE_LIMIT_EXCEEDED: the file's row count exceeds the limit'<br>
+            FILE_PROCESSING_INCONSISTENT_MERCHANT_ID: the merchantId must be coherent between all the rows<br>
+            FILE_PROCESSING_MERCHANT_NOT_FOUND: the merchantId isn't a valid existing merchant<br>
+            FILE_PROCESSING_INVALID_REQUEST_TYPE: invalid requestType<br>
+            FILE_PROCESSING_TECHNICAL_ERROR: a technical error occurred. Retry later<br>
+            IT: Codice di errore<br>
+            FILE_PROCESSING_INVALID_FORMAT: il file deve essere in formato CSV<br>
+            FILE_PROCESSING_EMPTY_FILE: il file caricato e' vuoto<br>
+            FILE_PROCESSING_INVALID_HEADER: l'intestazione del file non e' coerente al template<br>
+            FILE_PROCESSING_FILE_LIMIT_EXCEEDED: il file supera il numero di righe massimo consentito<br>
+            FILE_PROCESSING_INCONSISTENT_MERCHANT_ID: il merchantId deve essere uguale in tutte le righe del file<br>
+            FILE_PROCESSING_MERCHANT_NOT_FOUND: il merchantId indicato nel file non corrisponde a un esercente esistente<br>
+            FILE_PROCESSING_INVALID_REQUEST_TYPE: il requestType non e' valido<br>
+            FILE_PROCESSING_TECHNICAL_ERROR: si e' verificato un problema tecnico. Riprova piu' tardi<br>
+        message:
+          type: string
+          description: "ENG: Error message- IT: Messaggio di errore"
+    FileProcessingRetrievalErrorDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - FILE_PROCESSING_REQUEST_TYPE_REQUIRED
+            - FILE_PROCESSING_INVALID_REQUEST_TYPE
+            - FILE_PROCESSING_INVALID_REQUEST
+            - FILE_PROCESSING_TECHNICAL_ERROR
+          description: >-
+            "ENG: Error code:<br>
+            FILE_PROCESSING_REQUEST_TYPE_REQUIRED: the requestType is mandatory<br>
+            FILE_PROCESSING_INVALID_REQUEST_TYPE: unsupported requestType<br>
+            FILE_PROCESSING_INVALID_REQUEST: page must be non-negative and size must be greater than zero<br>
+            FILE_PROCESSING_TECHNICAL_ERROR: something went wrong
+            IT: Codice di errore<br>
+            FILE_PROCESSING_REQUEST_TYPE_REQUIRED: il requestType e' obbligatorio<br>
+            FILE_PROCESSING_INVALID_REQUEST_TYPE: il requestType non e' supportato<br>
+            FILE_PROCESSING_INVALID_REQUEST: la page deve essere non negativa e il size deve essere maggiore di zero<br>
+            FILE_PROCESSING_TECHNICAL_ERROR: qualcosa e' andato storto
+        message:
+          type: string
+          description: "ENG: Error message- IT: Messaggio di errore"
   securitySchemes:
     Bearer:
       type: apiKey
