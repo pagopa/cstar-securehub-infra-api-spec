@@ -694,6 +694,20 @@ module "idpay_itn_merchant_portal" {
       xml_content = templatefile("./apim/api/idpay_merchant/get-file-processing-report-file-download-policy.xml.tpl", {
         ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
       })
+    },
+    {
+      operation_id = "getRefundExports"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/get-refund-exports-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
+      operation_id = "downloadRefundExportFile"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/get-refund-export-file-download-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
     }
   ]
 
