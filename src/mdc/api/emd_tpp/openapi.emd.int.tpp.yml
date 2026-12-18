@@ -122,10 +122,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -337,10 +337,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -544,10 +544,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -761,10 +761,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -969,10 +969,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -1209,10 +1209,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -1425,10 +1425,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -1636,10 +1636,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -1852,10 +1852,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -2040,10 +2040,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -2256,10 +2256,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -2506,10 +2506,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -2724,10 +2724,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TPPErrorDTO'
+                $ref: '#/components/schemas/UnauthorizedDTO'
               example:
-                code: TPP_AUTHENTICATION_FAILED
-                message: Something went wrong with authentication
+                statusCode: 401
+                message: Invalid JWT.
           headers:
             Access-Control-Allow-Origin:
               description: Indicates whether the response can be shared with requesting code from the given origin
@@ -3349,6 +3349,27 @@ components:
 
 
 
+    UnauthorizedDTO:
+      type: object
+      description: |-
+        ENG: Error returned by the API gateway when the access token is missing or invalid
+        - IT: Errore restituito dal gateway quando il token di accesso e' assente o non valido
+      required:
+        - statusCode
+        - message
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          minimum: 401
+          maximum: 401
+          example: 401
+        message:
+          type: string
+          description: 'ENG: Error message - IT: Messaggio di errore'
+          maxLength: 250
+          pattern: "^[\\w\\s.,!?'\"-]+$"
+          example: Invalid JWT.
     TPPErrorDTO:
       type: object
       required:
@@ -3362,7 +3383,6 @@ components:
             - TPP_NOT_ONBOARDED
             - TPP_TOO_MANY_REQUESTS
             - TPP_GENERIC_ERROR
-            - TPP_AUTHENTICATION_FAILED
             - TPP_ALREADY_ONBOARDED
             - RECIPIENT_NOT_FOUND
             - RECIPIENT_ALREADY_IN_WHITELIST
@@ -3371,7 +3391,6 @@ components:
              TPP_NOT_ONBOARDED: TPP not onboarded,
              TPP_TOO_MANY_REQUESTS: Too many requests,
              TPP_GENERIC_ERROR: Application Error,
-             TPP_AUTHENTICATION_FAILED: Something went wrong with authentication,
              TPP_ALREADY_ONBOARDED: Tpp is already onboarded,
              RECIPIENT_NOT_FOUND: RecipientId not found in whitelist,
              RECIPIENT_ALREADY_IN_WHITELIST: RecipientId already exists in whitelist
@@ -3379,7 +3398,6 @@ components:
              TPP_NOT_ONBOARDED: TPP non onboardata,
              TPP_TOO_MANY_REQUESTS: Troppe richieste,
              TPP_GENERIC_ERROR: Errore generico,
-             TPP_AUTHENTICATION_FAILED: Qualcosa è andato storto con l'autenticazione,
              TPP_ALREADY_ONBOARDED: La TPP è già onboardata,
              RECIPIENT_NOT_FOUND: RecipientId non trovato nella whitelist,
              RECIPIENT_ALREADY_IN_WHITELIST: RecipientId già presente nella whitelist"
