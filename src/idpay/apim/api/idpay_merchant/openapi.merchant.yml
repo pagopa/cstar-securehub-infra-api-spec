@@ -1470,6 +1470,134 @@ paths:
           description: Too many requests
         "500":
           description: Generic error
+  /initiatives/{initiativeId}/refund-exports:
+    get:
+      tags:
+        - refund-exports
+      summary: Retrieve refund exports history
+      description: "ENG: Retrieves the paginated list of refund exports for the initiative. <br> IT: Recupera la lista paginata delle esportazioni rimborsi per l'iniziativa."
+      operationId: getRefundExports
+      parameters:
+        - name: initiativeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+        - name: size
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            default: creationDate
+        - name: direction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - ASC
+              - DESC
+            default: DESC
+      responses:
+        "200":
+          description: Successful response with the refund exports
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundExportListDTO"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundExportErrorDTO"
+              example:
+                code: REFUND_EXPORT_INVALID_REQUEST
+                message: Something went wrong handling the request
+        "401":
+          description: Authentication failed
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundExportErrorDTO"
+              example:
+                code: REFUND_EXPORT_GENERIC_ERROR
+                message: Application error
+  /initiatives/{initiativeId}/refund-exports/{exportId}/export-file/download:
+    get:
+      tags:
+        - refund-exports
+      summary: "ENG: Download the refund export file - IT: Scarica il file di esportazione dei rimborsi"
+      description: "ENG: Returns a temporary URL to download the refund export file, together with its download status and first download date. IT: Restituisce un URL temporaneo per scaricare il file di esportazione dei rimborsi, insieme allo stato di download e alla data del primo download."
+      operationId: downloadRefundExportFile
+      parameters:
+        - name: initiativeId
+          in: path
+          description: The initiative ID
+          required: true
+          schema:
+            type: string
+        - name: exportId
+          in: path
+          description: "ENG: The refund export ID - IT: L'ID dell'esportazione dei rimborsi"
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response with the temporary download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadRefundExportResponseDTO"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundExportErrorDTO"
+              example:
+                code: REFUND_EXPORT_INVALID_REQUEST
+                message: Something went wrong handling the request
+        "401":
+          description: Authentication failed
+        "404":
+          description: Refund export not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundExportErrorDTO"
+              example:
+                code: REFUND_EXPORT_NOT_FOUND
+                message: Refund export not found
+        "429":
+          description: Too many requests
+        "500":
+          description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundExportErrorDTO"
+              example:
+                code: REFUND_EXPORT_GENERIC_ERROR
+                message: Application error
 components:
   headers:
     X-RateLimit-Limit:
@@ -3071,6 +3199,110 @@ components:
         message:
           type: string
           description: "ENG: Error message- IT: Messaggio di errore"
+    RefundExportListDTO:
+      type: object
+      properties:
+        refundExports:
+          type: array
+          items:
+            $ref: "#/components/schemas/RefundExportDTO"
+        page:
+          type: integer
+          format: int32
+          description: "ENG: The number of the page <br> IT: Il numero della pagina"
+        size:
+          type: integer
+          format: int32
+          description: "ENG: The element size for page <br> IT: Il numero di elementi per pagina"
+        totalElements:
+          type: integer
+          format: int64
+          description: "ENG: The total number of the elements <br> IT: Il numero totale degli elementi"
+        totalPages:
+          type: integer
+          format: int32
+          description: "ENG: The total number of the pages <br> IT: Il numero totale delle pagine"
+    RefundExportDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "ENG: Refund export ID <br> IT: ID dell'esportazione dei rimborsi"
+          maxLength: 64
+          pattern: .*
+          example: "8b4c29a6-139a-4f4b-9a9d-bd1f31924c19"
+        status:
+          type: string
+          description: "ENG: Download status. NOT_DOWNLOADED if the file was never downloaded by an operator, DOWNLOADED otherwise <br> IT: Stato di download. NOT_DOWNLOADED se il file non è mai stato scaricato da un operatore, DOWNLOADED altrimenti"
+          enum:
+            - NOT_DOWNLOADED
+            - DOWNLOADED
+          example: "NOT_DOWNLOADED"
+        fileName:
+          type: string
+          description: "ENG: Name of the export file <br> IT: Nome del file di esportazione"
+          example: "E56_20261215_0000000001.txt"
+        creationDate:
+          type: string
+          format: date-time
+          description: "ENG: Creation date of the export <br> IT: Data di creazione dell'esportazione"
+          example: "2026-12-15T15:34:00Z"
+        firstDownloadDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: "ENG: Date of the first download, null if status is NOT_DOWNLOADED <br> IT: Data del primo download, null se lo stato è NOT_DOWNLOADED"
+          example: null
+        numberOfBatches:
+          type: integer
+          format: int64
+          description: "ENG: Number of reward batches included in the export <br> IT: Numero di lotti inclusi nell'esportazione"
+          example: 223
+        refundAmountCents:
+          type: integer
+          format: int64
+          description: "ENG: Total amount to be refunded in cents <br> IT: Importo totale da rimborsare in centesimi"
+          example: 225078900
+    RefundExportErrorDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - REFUND_EXPORT_NOT_FOUND
+            - REFUND_EXPORT_INVALID_REQUEST
+            - REFUND_EXPORT_GENERIC_ERROR
+          description: |-
+            "ENG: Error code: REFUND_EXPORT_NOT_FOUND: Refund export not found,
+             REFUND_EXPORT_INVALID_REQUEST: Something went wrong handling request,
+             REFUND_EXPORT_GENERIC_ERROR: Application Error - IT: Codice di errore:
+             REFUND_EXPORT_NOT_FOUND: Esportazione dei rimborsi non trovata,
+             REFUND_EXPORT_INVALID_REQUEST: Qualcosa è andato storto durante l'invio della richiesta,
+             REFUND_EXPORT_GENERIC_ERROR: Errore generico"
+        message:
+          type: string
+          description: "ENG: Error message - IT: Messaggio di errore"
+    DownloadRefundExportResponseDTO:
+      type: object
+      properties:
+        url:
+          type: string
+          description: "ENG: Temporary URL to download the refund export file <br> IT: URL temporaneo per scaricare il file di esportazione dei rimborsi"
+        status:
+          type: string
+          description: "ENG: Download status of the export <br> IT: Stato di download dell'esportazione"
+          enum:
+            - NOT_DOWNLOADED
+            - DOWNLOADED
+          example: "DOWNLOADED"
+        firstDownloadDate:
+          type: string
+          format: date-time
+          description: "ENG: Date of the first download <br> IT: Data del primo download"
+          example: "2026-12-15T15:40:00Z"
   securitySchemes:
     Bearer:
       type: apiKey
