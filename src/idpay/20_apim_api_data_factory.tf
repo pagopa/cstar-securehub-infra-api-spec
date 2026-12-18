@@ -113,6 +113,62 @@ resource "azurerm_api_management_api_operation_policy" "idpay_df_put_tokens_poli
   })
 }
 
+resource "azurerm_api_management_api_operation" "idpay_df_refund_exports_prepare" {
+  operation_id        = "idpay-df-refund-exports-prepare"
+  api_name            = azurerm_api_management_api.idpay_data_factory.name
+  api_management_name = data.azurerm_api_management.apim_core.name
+  resource_group_name = data.azurerm_resource_group.apim_rg.name
+  display_name        = "IDPAY DF Refund Exports Prepare"
+  method              = "POST"
+
+  url_template = "/internal/initiatives/{initiativeId}/refund-exports/prepare"
+  template_parameter {
+    name     = "initiativeId"
+    type     = "string"
+    required = true
+  }
+  description = "Endpoint for DF in order to prepare and chunk APPROVED reward batches for IGRUE E56 export"
+}
+
+resource "azurerm_api_management_api_operation_policy" "idpay_df_refund_exports_prepare_policy" {
+  api_name            = azurerm_api_management_api_operation.idpay_df_refund_exports_prepare.api_name
+  api_management_name = azurerm_api_management_api_operation.idpay_df_refund_exports_prepare.api_management_name
+  resource_group_name = azurerm_api_management_api_operation.idpay_df_refund_exports_prepare.resource_group_name
+  operation_id        = azurerm_api_management_api_operation.idpay_df_refund_exports_prepare.operation_id
+
+  xml_content = templatefile("./apim/api/idpay_data_factory/post-refund-exports-prepare-policy.xml.tpl", {
+    ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+  })
+}
+
+resource "azurerm_api_management_api_operation" "idpay_df_refund_exports_complete" {
+  operation_id        = "idpay-df-refund-exports-complete"
+  api_name            = azurerm_api_management_api.idpay_data_factory.name
+  api_management_name = data.azurerm_api_management.apim_core.name
+  resource_group_name = data.azurerm_resource_group.apim_rg.name
+  display_name        = "IDPAY DF Refund Exports Complete"
+  method              = "POST"
+
+  url_template = "/internal/initiatives/{initiativeId}/refund-exports/complete"
+  template_parameter {
+    name     = "initiativeId"
+    type     = "string"
+    required = true
+  }
+  description = "Endpoint for DF in order to persist refund export metadata and transition batches to PENDING_REFUND"
+}
+
+resource "azurerm_api_management_api_operation_policy" "idpay_df_refund_exports_complete_policy" {
+  api_name            = azurerm_api_management_api_operation.idpay_df_refund_exports_complete.api_name
+  api_management_name = azurerm_api_management_api_operation.idpay_df_refund_exports_complete.api_management_name
+  resource_group_name = azurerm_api_management_api_operation.idpay_df_refund_exports_complete.resource_group_name
+  operation_id        = azurerm_api_management_api_operation.idpay_df_refund_exports_complete.operation_id
+
+  xml_content = templatefile("./apim/api/idpay_data_factory/post-refund-exports-complete-policy.xml.tpl", {
+    ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+  })
+}
+
 resource "azurerm_api_management_product_api" "idpay_df_product_api" {
   api_management_name = data.azurerm_api_management.apim_core.name
   resource_group_name = data.azurerm_resource_group.apim_rg.name
