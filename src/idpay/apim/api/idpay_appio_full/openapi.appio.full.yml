@@ -3933,6 +3933,134 @@ paths:
               $ref: '#/components/headers/RateLimit-Reset'
             Retry-After:
               $ref: '#/components/headers/Retry-After'
+  /payment/initiatives/{initiativeId}/transactions/{transactionId}/discard:
+    post:
+      tags:
+        - payment
+      summary: 'ENG: Discard a transaction - IT: Scarta una transazione'
+      description: >-
+        This operation discards a transaction. Only transactions in CREATED
+        state can be discarded
+      operationId: discardTransaction
+      parameters:
+        - $ref: '#/components/parameters/ApiVersionHeader'
+        - $ref: '#/components/parameters/InitiativeIdPath'
+        - $ref: '#/components/parameters/TransactionIdPath'
+      responses:
+        '200':
+          description: OK
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO1'
+              example:
+                code: PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS
+                message: Cannot discard a transaction in its current status
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+        '401':
+          description: Authentication failed
+          content:
+            application/json: {}
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+        '403':
+          description: User not onboarded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO1'
+              example:
+                code: PAYMENT_USER_NOT_ONBOARDED
+                message: User not onboarded
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+        '404':
+          description: Transaction not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO1'
+              example:
+                code: PAYMENT_NOT_FOUND_OR_EXPIRED
+                message: Cannot find transaction with transactionId
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+        '429':
+          description: Too many Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO1'
+              example:
+                code: PAYMENT_TOO_MANY_REQUESTS
+                message: Too many requests
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+        '500':
+          description: Generic error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO1'
+              example:
+                code: PAYMENT_GENERIC_ERROR
+                message: application error connection microservice error
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit-Limit'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimit-Reset'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
 components:
   schemas:
     IbanDTO:
@@ -6447,6 +6575,15 @@ components:
         type: string
         maxLength: 24
         pattern: ^[a-zA-Z0-9]+$
+    TransactionIdPath:
+      name: transactionId
+      in: path
+      required: true
+      description: 'ENG: Transaction ID - IT: Identificativo della transazione'
+      schema:
+        type: string
+        maxLength: 100
+        pattern: ^[a-zA-Z0-9_-]+$
     TrxCodePath:
       name: trxCode
       in: path
