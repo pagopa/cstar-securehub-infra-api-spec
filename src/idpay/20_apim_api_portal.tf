@@ -605,6 +605,13 @@ module "idpay_itn_merchant_portal" {
       })
     },
     {
+      operation_id = "getAvailableRewardBatchMonths"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/get-available-reward-batch-months-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
       operation_id = "approveRewardBatch"
 
       xml_content = templatefile("./apim/api/idpay_merchant/post-reward-batch-approve-policy.xml.tpl", {
@@ -657,6 +664,34 @@ module "idpay_itn_merchant_portal" {
       operation_id = "approveDownloadRewardBatch"
 
       xml_content = templatefile("./apim/api/idpay_merchant/get-approved-reward-batch-download-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
+      operation_id = "getFileProcessingRequests"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/get-file-processing-requests-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
+      operation_id = "uploadFileProcessingRequest"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/post-file-processing-requests-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
+      operation_id = "downloadFileProcessingRequestFile"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/get-file-processing-request-file-download-policy.xml.tpl", {
+        ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
+      })
+    },
+    {
+      operation_id = "downloadFileProcessingReportFile"
+
+      xml_content = templatefile("./apim/api/idpay_merchant/get-file-processing-report-file-download-policy.xml.tpl", {
         ingress_load_balancer_hostname = local.domain_aks_ingress_hostname
       })
     }

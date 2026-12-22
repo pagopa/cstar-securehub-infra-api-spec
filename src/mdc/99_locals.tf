@@ -383,13 +383,6 @@ locals {
         ingress_load_balancer_hostname = local.ingress_load_balancer_https
       })
     }
-    emd_tpp_getNetworkConnection = {
-      api_name     = "emd_tpp"
-      operation_id = "getNetworkConnection"
-      xml_content = templatefile("./api/emd_tpp/get-network-connection.xml.tpl", {
-        ingress_load_balancer_hostname = local.ingress_load_balancer_https
-      })
-    }
     emd_tpp_updateIsPaymentEnabled = {
       api_name     = "emd_tpp"
       operation_id = "updateIsPaymentEnabled"
@@ -642,6 +635,13 @@ locals {
         ingress_load_balancer_hostname = local.ingress_load_balancer_https
       })
     }
+    emd_backoffice_internal_validateTemplate = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "getValidateTemplate"
+      xml_content = templatefile("./api/emd_backoffice_internal/get-validate-template.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+      })
+    }
     emd_backoffice_internal_getSearchMessage = {
       api_name     = "emd_backoffice_internal"
       operation_id = "getSearchMessage"
@@ -731,6 +731,103 @@ locals {
       operation_id = "replaceUserRoles"
       xml_content = templatefile("./api/emd_backoffice_internal/post-replace-roles.xml.tpl", {
         ingress_load_balancer_hostname = local.ingress_load_balancer_https
+      })
+    }
+    emd_backoffice_internal_patchTpp = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "patchTpp"
+      xml_content = templatefile("./api/emd_backoffice_internal/patch-tpp.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+      })
+    }
+    emd_backoffice_internal_retrievalTokens = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "retrievalTokens"
+      xml_content = templatefile("./api/emd_backoffice_internal/post-save-retrieval-payload.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_saveTpp = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "saveTpp"
+      xml_content = templatefile("./api/emd_backoffice_internal/post-save-tpp.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled, elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_deleteTpp = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "deleteTpp"
+      xml_content = templatefile("./api/emd_backoffice_internal/delete-tpp.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_getTppCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "getTppCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/get-tpp-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_updateTppCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "updateTppCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/put-tpp-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_saveCitizenConsent = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "saveCitizenConsent"
+      xml_content = templatefile("./api/emd_backoffice_internal/post-save-citizen-consent.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Operation enabled only in dev and uat: elsewhere the policy answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_getTppPagopaCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "getTppPagopaCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/get-tpp-pagopa-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_createTppPagopaCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "createTppPagopaCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/post-tpp-pagopa-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_deleteTppPagopaCredentials = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "deleteTppPagopaCredentials"
+      xml_content = templatefile("./api/emd_backoffice_internal/delete-tpp-pagopa-credentials.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
+      })
+    }
+    emd_backoffice_internal_sendMessage = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "sendMessage"
+      xml_content = templatefile("./api/emd_backoffice_internal/post-send-courtesy-message.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+        # Environments where the operation is enabled; elsewhere it answers 404.
+        enabled = contains(["dev", "uat"], var.env)
       })
     }
   }

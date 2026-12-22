@@ -13,6 +13,7 @@
 <policies>
     <inbound>
         <base />
+        <include-fragment fragment-id="${rate_limit_fragment_id}" />
     </inbound>
     <backend>
         <base />
@@ -22,5 +23,19 @@
     </outbound>
     <on-error>
         <base />
+        <choose>
+            <when condition="@(context.Response.StatusCode == 429 &amp;&amp; context.LastError?.Source == &quot;rate-limit-by-key&quot;)">
+                <set-header name="Content-Type" exists-action="override">
+                    <value>application/json</value>
+                </set-header>
+                <set-header name="RateLimit-Limit" exists-action="override">
+                    <value>${rate_limit_calls}</value>
+                </set-header>
+                <set-header name="RateLimit-Reset" exists-action="override">
+                    <value>@(context.Response.Headers.GetValueOrDefault("Retry-After", "${rate_limit_renewal_period}"))</value>
+                </set-header>
+                <set-body>{"errors":[{"code":"01051000E","description":"Rate limit exceeded."}]}</set-body>
+            </when>
+        </choose>
     </on-error>
 </policies>

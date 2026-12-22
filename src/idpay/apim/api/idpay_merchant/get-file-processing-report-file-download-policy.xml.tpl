@@ -13,17 +13,8 @@
 <policies>
     <inbound>
         <base />
-        <choose>
-            <when condition="@(((string)context.Variables["groups"]).Contains("emd-tpp"))">
-              <set-backend-service base-url="${ingress_load_balancer_hostname}/emdtpp" />
-              <rewrite-uri template="@("/emd/tpp/network/connection/{tppName}")" />
-            </when>
-            <otherwise>
-                <return-response>
-                    <set-status code="401" reason="Operation Unauthorized" />
-                </return-response>
-            </otherwise>
-        </choose>
+        <set-backend-service base-url="https://${ingress_load_balancer_hostname}/idpaytransactions" />
+        <rewrite-uri template="@("/idpay/merchant/portal/initiatives/{initiativeId}/file-processing-requests/{requestId}/report-file/download")" />
     </inbound>
     <backend>
         <base />

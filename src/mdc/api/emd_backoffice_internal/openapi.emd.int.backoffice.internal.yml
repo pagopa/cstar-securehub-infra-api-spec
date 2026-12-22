@@ -9,18 +9,19 @@ servers:
     x-internal: true
 paths:
   '/api/v1/tpp/{entityId}':
+    parameters:
+      - name: entityId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique identifier of the entity
     get:
       tags:
         - tpp-backoffice-internal
       operationId: getTppByEntityId
       summary: Retrieve TPP details by entityId
       parameters:
-        - name: entityId
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Unique identifier of the entity
         - name: detailed
           in: query
           required: false
@@ -39,6 +40,248 @@ paths:
           description: Unauthorized
         '404':
           description: Not Found
+    patch:
+      tags:
+      - tpp-backoffice-internal
+      operationId: patchTpp
+      summary: Partially update TPP using entityId extracted from token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TppPatchDTOV1"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TppResponseDTOV1"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+    post:
+      tags:
+        - tpp-backoffice-internal
+      operationId: saveTpp
+      summary: Save a new TPP for the given entityId (enabled only on selected environments)
+      description: Creates a TPP for the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TppSaveRequestDTOV1'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppResponseDTOV1'
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - operation not available on this environment
+    delete:
+      tags:
+        - tpp-backoffice-internal
+      operationId: deleteTpp
+      summary: Delete the TPP identified by entityId (enabled only on selected environments)
+      description: Deletes the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '200':
+          description: OK
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+  '/api/v1/tpp/{entityId}/credentials':
+    parameters:
+      - name: entityId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique identifier of the entity
+    get:
+      tags:
+        - tpp-backoffice-internal
+      operationId: getTppCredentials
+      summary: Retrieve TPP credentials for the given entityId (enabled only on selected environments)
+      description: Retrieves the credentials of the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+    put:
+      tags:
+        - tpp-backoffice-internal
+      operationId: updateTppCredentials
+      summary: Update TPP credentials for the given entityId (enabled only on selected environments)
+      description: Updates the credentials of the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+  '/api/v1/payment-core/retrievalTokens/{entityId}':
+    parameters:
+      - name: entityId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique identifier of the entity
+    post:
+      tags:
+        - payment-backoffice-internal
+      operationId: retrievalTokens
+      summary: Create a retrieval token for the given entityId (enabled only on selected environments)
+      description: Creates a retrieval token for the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - agent
+                - originId
+              properties:
+                agent:
+                  type: string
+                originId:
+                  type: string
+                linkVersion:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  retrievalId:
+                    type: string
+                  deeplink:
+                    type: string
+                  pspDenomination:
+                    type: string
+                  originId:
+                    type: string
+                  tppId:
+                    type: string
+                  isPaymentEnabled:
+                    type: boolean
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - operation not available on this environment
+  '/api/v1/tpp/{entityId}/credentials/pagopa':
+    parameters:
+      - name: entityId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique identifier of the entity
+    get:
+      tags:
+        - tpp-backoffice-internal
+      operationId: getTppPagopaCredentials
+      summary: Retrieve the PagoPA credentials (Keycloak client) of the given entityId (enabled only on selected environments)
+      description: Retrieves the PagoPA credentials (Keycloak OIDC client id, secret and grant type) of the TPP identified by the entityId in the path. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clientId:
+                    type: string
+                  clientSecret:
+                    type: string
+                  grantType:
+                    type: string
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP or Keycloak client not found, or operation not available on this environment
+    post:
+      tags:
+        - tpp-backoffice-internal
+      operationId: createTppPagopaCredentials
+      summary: Create the PagoPA credentials (Keycloak client) for the given entityId (enabled only on selected environments)
+      description: Creates the Keycloak OIDC client for an already existing TPP identified by the entityId in the path. The operation is idempotent. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '204':
+          description: No Content - PagoPA credentials created
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+        '502':
+          description: Bad Gateway - emd-tpp or Keycloak failure
+    delete:
+      tags:
+        - tpp-backoffice-internal
+      operationId: deleteTppPagopaCredentials
+      summary: Delete the PagoPA credentials (Keycloak client) of the given entityId (enabled only on selected environments)
+      description: Deletes the Keycloak OIDC client of the TPP identified by the entityId in the path; the TPP record is not modified. The operation is idempotent. Requires operator-write or operator-admin role. The operation answers 404 on environments where it is not enabled.
+      responses:
+        '204':
+          description: No Content - PagoPA credentials deleted
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '404':
+          description: Not Found - TPP not found or operation not available on this environment
+        '502':
+          description: Bad Gateway - emd-tpp or Keycloak failure
   '/api/v1/tpp/search':
     get:
       tags:
@@ -77,6 +320,34 @@ paths:
           description: Unauthorized - missing or invalid token
         '403':
           description: Forbidden - insufficient operator role
+  '/api/v1/tpp/template/validate':
+    post:
+      tags:
+        - tpp-backoffice-internal
+      operationId: getValidateTemplate
+      summary: Validate and preview a FreeMarker template
+      description: Validates a raw FreeMarker template source provided by the user and returns the rendered preview using mock data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TppTemplateValidationRequestDTOV1'
+      responses:
+        '200':
+          description: OK - Template rendered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppTemplatePreviewDTOV1'
+        '400':
+          description: Bad Request - Invalid template syntax
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - insufficient operator role
+        '502':
+          description: Bad Gateway - Downstream service unreachable
   '/api/v1/tpp/{tppId}/state':
     put:
       tags:
@@ -403,6 +674,72 @@ paths:
                 message: The request could not be completed
                 traceId: trace-id
   '/api/v1/citizen/{fiscalCode}/consents/{tppId}':
+    post:
+      tags:
+        - citizen-backoffice-internal
+      operationId: saveCitizenConsent
+      summary: Create a citizen's consent for a TPP
+      description: >
+        Creates the consent for the specified citizen and TPP, or reuses it if it already exists.
+        This operation has no request body, is restricted to operator-write and operator-admin roles
+        and is enabled only in dev and uat environments (404 elsewhere).
+      parameters:
+        - name: fiscalCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9]{11,16}$'
+          description: Fiscal code of the citizen
+        - name: tppId
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 50
+          description: Identifier of the TPP for which the consent is created
+      responses:
+        '200':
+          description: OK - Consent created or already existing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CitizenConsentSearchResponseDTOV1'
+              example:
+                fiscalCode: RSSMRA85T10A562S
+                consents:
+                  TPP_XYZ_123:
+                    tppState: true
+                    tcDate: '2025-10-17T13:18:37.313'
+                    entityId: entity-123
+                    businessName: Nome Azienda TPP
+        '400':
+          description: Bad Request - fiscalCode or tppId is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+              example:
+                code: BAD_REQUEST
+                message: Invalid fiscalCode format
+        '401':
+          description: Unauthorized - missing or invalid internal Keycloak token
+        '403':
+          description: Forbidden - operator-write or operator-admin role required
+        '404':
+          description: Not Found - TPP does not exist or is not active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+        '429':
+          description: Too Many Requests - product rate limit exceeded
+        '502':
+          description: Bad Gateway - Citizen service returned an unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
     put:
       tags:
         - citizen-backoffice-internal
@@ -737,6 +1074,56 @@ paths:
           description: Forbidden - insufficient operator role
         '404':
           description: Not Found - No Message exists for the given entityId and messageId
+        '502':
+          description: Bad Gateway - Downstream service unreachable
+  '/api/v1/message-core/message':
+    post:
+      tags:
+        - message-backoffice-internal
+      operationId: sendMessage
+      summary: Send a SEND courtesy message to a citizen (enabled only on selected environments)
+      description: >
+        Submits a courtesy message for delivery to the given recipient. Requires operator-write or
+        operator-admin roles. The response is 200 when the message is queued and 202 when the
+        recipient has no enabled channels. The operation answers 404 on environments where it is
+        not enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequestDTOV1'
+      responses:
+        '200':
+          description: OK - Message queued for delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponseDTOV1'
+              example:
+                outcome: OK
+        '202':
+          description: Accepted - the recipient has no enabled channels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponseDTOV1'
+              example:
+                outcome: NO_CHANNELS_ENABLED
+        '400':
+          description: Bad Request - invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+        '401':
+          description: Unauthorized - missing or invalid token
+        '403':
+          description: Forbidden - operator-write or operator-admin role required
+        '404':
+          description: Not Found - operation not available on this environment
+        '429':
+          description: Too Many Requests - rate limit exceeded
         '502':
           description: Bad Gateway - Downstream service unreachable
   '/api/v1/message-core/search':
@@ -1228,6 +1615,8 @@ components:
           type: boolean
         messageTemplate:
           type: string
+        messageTemplateRendered:
+          type: string
         whitelistRecipient:
           type: array
           items:
@@ -1299,6 +1688,28 @@ components:
         isPaymentEnabled:
           type: boolean
           description: Flag to enable or disable payment execution
+    TppPatchDTOV1:
+      type: object
+      properties:
+        businessName:
+          type: string
+          minLength: 1
+        messageUrl:
+          type: string
+          pattern: "^(https?|ftp)://[^ /$.?#].[^ ]*$"
+        authenticationUrl:
+          type: string
+          pattern: "^(https?|ftp)://[^ /$.?#].[^ ]*$"
+        authenticationType:
+          $ref: "#/components/schemas/AuthenticationTypeV1"
+        pspDenomination:
+          type: string
+        agentLinks:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/AgentLinkV1"
+        messageTemplate:
+          type: string
     RecipientIdOnWhitelistDTOV1:
       type: object
       description: Data Transfer Object containing the recipient identifier to be added to the whitelist
@@ -1308,6 +1719,60 @@ components:
         recipientId:
           type: string
           description: The identifier of the recipient
+    TppSaveRequestDTOV1:
+      type: object
+      description: Payload to create a new TPP
+      required:
+        - agentLinks
+        - authenticationType
+        - businessName
+      properties:
+        businessName:
+          type: string
+          minLength: 1
+        messageUrl:
+          type: string
+          pattern: "^(https?|ftp)://[^ /$.?#].[^ ]*$"
+        authenticationUrl:
+          type: string
+          pattern: "^(https?|ftp)://[^ /$.?#].[^ ]*$"
+        authenticationType:
+          $ref: '#/components/schemas/AuthenticationTypeV1'
+        tokenSection:
+          $ref: '#/components/schemas/TppSaveTokenSectionV1'
+        pspDenomination:
+          type: string
+        agentLinks:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TppSaveAgentLinkV1'
+    TppSaveTokenSectionV1:
+      type: object
+      properties:
+        contentType:
+          type: string
+        pathAdditionalProperties:
+          type: object
+          additionalProperties:
+            type: string
+        bodyAdditionalProperties:
+          type: object
+          additionalProperties:
+            type: string
+    TppSaveAgentLinkV1:
+      type: object
+      properties:
+        fallBackLink:
+          type: string
+        versions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TppSaveVersionDetailsV1'
+    TppSaveVersionDetailsV1:
+      type: object
+      properties:
+        link:
+          type: string
     AuthenticationTypeV1:
       type: string
       enum: [OAUTH2]
@@ -1331,6 +1796,25 @@ components:
           type: string
           description: Human-readable description of the test result or error details
           example: "Connection established successfully"
+    TppTemplateValidationRequestDTOV1:
+      type: object
+      description: Request payload containing the raw FreeMarker template to validate.
+      required:
+        - rawTemplate
+      properties:
+        rawTemplate:
+          type: string
+          description: The FreeMarker template source code.
+    TppTemplatePreviewDTOV1:
+      type: object
+      description: Result of the template validation and rendering.
+      properties:
+        rawTemplate:
+          type: string
+          description: The original raw template provided.
+        renderedMessage:
+          type: string
+          description: The final message rendered with mock data.
     MessageSearchResponseDTOV1:
       type: object
       description: Paginated response for message search
@@ -1393,6 +1877,71 @@ components:
       type: string
       enum: [IN_PROCESS, SENT, ERROR]
       description: States of a message in the notifier system.
+    SendMessageRequestDTOV1:
+      type: object
+      description: Courtesy message to be sent to a citizen
+      required:
+        - messageId
+        - recipientId
+        - triggerDateTime
+        - senderDescription
+        - messageUrl
+        - originId
+        - title
+        - content
+        - workflowType
+      properties:
+        messageId:
+          type: string
+          minLength: 1
+          maxLength: 100
+        recipientId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique identifier of the recipient (e.g. fiscal code)
+        triggerDateTime:
+          type: string
+          description: ISO-8601 date-time string
+        senderDescription:
+          type: string
+          minLength: 1
+          maxLength: 250
+        messageUrl:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        originId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: ID of the original message (e.g. IUN)
+        title:
+          type: string
+          minLength: 1
+          maxLength: 250
+        content:
+          type: string
+          minLength: 1
+          maxLength: 100000
+          description: Message content in Markdown format
+        associatedPayment:
+          type: boolean
+          default: false
+        analogSchedulingDate:
+          type: string
+          description: ISO-8601 date-time string. Required only when workflowType is ANALOG
+        channel:
+          $ref: '#/components/schemas/ChannelV1'
+        workflowType:
+          $ref: '#/components/schemas/WorkflowTypeV1'
+    SendResponseDTOV1:
+      type: object
+      description: Outcome of the send operation
+      properties:
+        outcome:
+          type: string
+          enum: [OK, NO_CHANNELS_ENABLED]
     PageResponseDTOV1:
       type: object
       description: Paginated response wrapper
