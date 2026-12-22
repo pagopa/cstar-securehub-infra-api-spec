@@ -830,5 +830,12 @@ locals {
         enabled = contains(["dev", "uat"], var.env)
       })
     }
+    emd_backoffice_internal_getTppOnSelfcare = {
+      api_name     = "emd_backoffice_internal"
+      operation_id = "getTppOnSelfcare"
+      xml_content = templatefile("./api/emd_backoffice_internal/get-tpp-on-selfcare.xml.tpl", {
+        ingress_load_balancer_hostname = local.ingress_load_balancer_https
+      })
+    }
   }
 }
