@@ -186,6 +186,24 @@ paths:
               $ref: "#/components/headers/RateLimit-Reset"
             Retry-After:
               $ref: "#/components/headers/Retry-After"
+        '409':
+          description: Conflict - the beneficiary budget has not been initialized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO'
+              example:
+                code: PAYMENT_BARCODE_BUDGET_NOT_INITIALIZED
+                message: The beneficiary budget has not been initialized
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: "#/components/headers/Access-Control-Allow-Origin"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              $ref: "#/components/headers/Retry-After"
         '429':
           description: Too many Request
           content:
@@ -208,6 +226,30 @@ paths:
               example:
                 code: PAYMENT_GENERIC_ERROR
                 message: 'application error connection microservice error'
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: "#/components/headers/Access-Control-Allow-Origin"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              $ref: "#/components/headers/Retry-After"
+        '503':
+          description: Service unavailable - beneficiary budget policy missing or unsupported
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionErrorDTO'
+              examples:
+                policyUnavailable:
+                  value:
+                    code: PAYMENT_BENEFICIARY_BUDGET_POLICY_UNAVAILABLE
+                    message: Published beneficiary budget policy is missing or unsupported
+                beneficiaryUnavailable:
+                  value:
+                    code: PAYMENT_BARCODE_BUDGET_BENEFICIARY_UNAVAILABLE
+                    message: Cannot resolve beneficiary identity for the initiative budget
           headers:
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
@@ -613,6 +655,9 @@ components:
             - PAYMENT_MERCHANT_NOT_ONBOARDED
             - PAYMENT_INVALID_REQUEST
             - PAYMENT_TRANSACTION_VERSION_PENDING
+            - PAYMENT_BENEFICIARY_BUDGET_POLICY_UNAVAILABLE
+            - PAYMENT_BARCODE_BUDGET_BENEFICIARY_UNAVAILABLE
+            - PAYMENT_BARCODE_BUDGET_NOT_INITIALIZED
           description: >-
             'ENG: Error code: PAYMENT_NOT_FOUND_OR_EXPIRED: transaction not
             found or expired, PAYMENT_TRANSACTION_EXPIRED: transaction expired,
@@ -641,7 +686,13 @@ components:
             transaction not valid, PAYMENT_MERCHANT_NOT_ONBOARDED: the merchant
             is not onboarded, PAYMENT_INVALID_REQUEST: request validation error,
             PAYMENT_TRANSACTION_VERSION_PENDING: The transaction
-            version is actually locked, - IT: Codice di errore:
+            version is actually locked,
+            PAYMENT_BENEFICIARY_BUDGET_POLICY_UNAVAILABLE: published
+            beneficiary budget policy is missing or unsupported,
+            PAYMENT_BARCODE_BUDGET_BENEFICIARY_UNAVAILABLE: cannot resolve
+            beneficiary identity for the initiative budget,
+            PAYMENT_BARCODE_BUDGET_NOT_INITIALIZED: the beneficiary budget
+            has not been initialized, - IT: Codice di errore:
             PAYMENT_NOT_FOUND_OR_EXPIRED: transazione non trovata oppure
             scaduta, PAYMENT_TRANSACTION_EXPIRED: transazione
             scaduta, PAYMENT_INITIATIVE_NOT_FOUND: iniziativa non trovata,
@@ -672,7 +723,14 @@ components:
             PAYMENT_MERCHANT_NOT_ONBOARDED: il merchant non è onboardato,
             PAYMENT_INVALID_REQUEST: errore di validazione della richiesta,
             PAYMENT_TRANSACTION_VERSION_PENDING: La versione del
-            contatore è attualmente bloccata'
+            contatore è attualmente bloccata,
+            PAYMENT_BENEFICIARY_BUDGET_POLICY_UNAVAILABLE: la policy del
+            budget del beneficiario pubblicata è assente o non supportata,
+            PAYMENT_BARCODE_BUDGET_BENEFICIARY_UNAVAILABLE: impossibile
+            risolvere l'identità del beneficiario per il budget
+            dell'iniziativa,
+            PAYMENT_BARCODE_BUDGET_NOT_INITIALIZED: il budget del
+            beneficiario non è stato inizializzato'
         message:
           type: string
           maxLength: 2500
