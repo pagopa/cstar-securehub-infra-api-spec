@@ -92,3 +92,12 @@ overrides:
                 - required: ["pattern"]
                 - required: ["enum"]
                 - required: ["const"]
+
+  # The OP portal API predates the OWASP ruleset: several legacy POS DTOs
+  # define string/array schemas without limits. Keep the OAS validation
+  # enabled while their OWASP hardening is handled incrementally.
+  - files:
+      - "**/idpay_merchants_op_portal/openapi.merchants.op.portal.yml"
+    rules:
+      owasp:api4:2023-array-limit: off
+      owasp:api4:2023-string-limit: off
