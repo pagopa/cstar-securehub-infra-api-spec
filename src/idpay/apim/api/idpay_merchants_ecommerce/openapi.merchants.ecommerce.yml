@@ -1663,7 +1663,10 @@ paths:
       tags:
         - transaction
       summary: Storno di una transazione da parte di un Punto Vendita
-      description: "Storno di una transazione da parte di un Punto Vendita"
+      description: |
+        Con header omesso o v1 si effettua lo storno totale con nota di credito obbligatoria.
+        Con X-API-Version: v2 si effettua uno storno totale o parziale, indicando l'importo in centesimi.
+        Nella v2 la nota di credito è facoltativa. È consentito un solo storno parziale per transazione.
       operationId: reversalTransaction
       parameters:
         - name: transactionId
@@ -1675,15 +1678,47 @@ paths:
             maxLength: 255
             pattern: "^[a-zA-Z0-9\\-\\_]+$"
             example: "e1f9503e-f87c-4abb-a1cb-bbb1905ae1fd_BARCODE_1761309360725"
+        - name: X-API-Version
+          in: header
+          required: false
+          description: Versione dello storno. Se omesso, viene utilizzata la v1.
+          schema:
+            type: string
+            enum: [v1, v2]
+        - name: reversalAmountCents
+          in: query
+          required: false
+          description: Obbligatorio in v2. Importo del contributo da stornare, in centesimi.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 9223372036854775807
+        - name: reversalType
+          in: query
+          required: false
+          description: Solo v2. Specificare TOTAL quando l'importo residuo coincide con il precedente storno parziale.
+          schema:
+            type: string
+            enum: [PARTIAL, TOTAL]
       requestBody:
+        description: Nota di credito obbligatoria in v1 e facoltativa in v2.
+        required: false
         content:
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/ReversalInvoiceDTO"
+              $ref: "#/components/schemas/VersionedReversalInvoiceDTO"
       responses:
         "204":
           description: Ok - no content
           headers:
+            X-Transaction-Revision:
+              description: Revisione della transazione dopo lo storno.
+              schema:
+                type: integer
+                format: int64
+                minimum: 0
+                maximum: 9223372036854775807
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
             X-RateLimit-Limit:
@@ -1757,6 +1792,15 @@ paths:
               example:
                 code: "PAYMENT_NOT_FOUND_OR_EXPIRED"
                 message: "Cannot find transaction with transactionId [%s]"
+        "409":
+          description: Storno parziale già eseguito, operazione ambigua o conflitto concorrente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionErrorDTO"
+              example:
+                code: "PAYMENT_TRANSACTION_CONFLICT"
+                message: "Partial reversal already performed"
         "429":
           description: Too many requests
           headers:
@@ -3099,6 +3143,12 @@ components:
           minimum: 0
           maximum: 1000000000
           example: 10000
+        partialReversalAmountCents:
+          type: integer
+          format: int64
+          description: Importo dello storno parziale già eseguito in centesimi, se presente.
+          minimum: 1
+          maximum: 9223372036854775807
         authorizedAmountCents:
           type: integer
           format: int64
@@ -3235,6 +3285,12 @@ components:
           minimum: 0
           maximum: 1000000000
           example: 10000
+        partialReversalAmountCents:
+          type: integer
+          format: int64
+          description: Importo dello storno parziale già eseguito in centesimi, se presente.
+          minimum: 1
+          maximum: 9223372036854775807
         trxDate:
           type: string
           format: date-time
@@ -3492,6 +3548,17 @@ components:
       type: object
       required:
         - file
+      properties:
+        file:
+          type: string
+          format: binary
+          maxLength: 255
+        docNumber:
+          type: string
+          maxLength: 255
+    VersionedReversalInvoiceDTO:
+      type: object
+      description: La v1 richiede il file della nota di credito. In v2 entrambi i campi sono facoltativi.
       properties:
         file:
           type: string

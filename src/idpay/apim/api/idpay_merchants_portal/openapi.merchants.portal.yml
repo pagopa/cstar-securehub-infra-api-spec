@@ -4315,6 +4315,12 @@ components:
           format: int64
           description: "ENG: Reward amount - IT: Premio generato"
           example: 100
+        partialReversalAmountCents:
+          type: integer
+          format: int64
+          description: Amount of the partial reversal already performed, if any, in cents.
+          minimum: 1
+          maximum: 9223372036854775807
         rewardBatchId:
           type: string
           description: Identifier of the reward batch the transaction belongs to
@@ -5037,6 +5043,12 @@ components:
           description: 'ENG: Reward amount in cents - IT: Premio generato in centesimi'
           minimum: -1000000000
           maximum: 1000000000
+        partialReversalAmountCents:
+          type: integer
+          format: int64
+          description: Amount of the partial reversal already performed, if any, in cents.
+          minimum: 1
+          maximum: 9223372036854775807
         authorizedAmountCents:
           type: integer
           format: int64
