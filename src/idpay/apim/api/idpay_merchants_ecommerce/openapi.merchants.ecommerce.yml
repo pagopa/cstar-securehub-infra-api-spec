@@ -1666,7 +1666,7 @@ paths:
       description: |
         Con header omesso o v1 si effettua lo storno totale con nota di credito obbligatoria.
         Con X-API-Version: v2 si effettua uno storno totale o parziale, indicando l'importo in centesimi.
-        Nella v2 la nota di credito è facoltativa. È consentito un solo storno parziale per transazione.
+        Nella v2 il file della nota di credito (non vuoto) e docNumber (non vuoto) sono obbligatori per lo storno totale e facoltativi per lo storno parziale. È consentito un solo storno parziale per transazione.
       operationId: reversalTransaction
       parameters:
         - name: transactionId
@@ -1702,7 +1702,7 @@ paths:
             type: string
             enum: [PARTIAL, TOTAL]
       requestBody:
-        description: Nota di credito obbligatoria in v1 e facoltativa in v2.
+        description: File obbligatorio in v1. In v2 file e docNumber sono obbligatori per lo storno totale e facoltativi per quello parziale.
         required: false
         content:
           multipart/form-data:
@@ -3558,13 +3558,15 @@ components:
           maxLength: 255
     VersionedReversalInvoiceDTO:
       type: object
-      description: La v1 richiede il file della nota di credito. In v2 entrambi i campi sono facoltativi.
+      description: La v1 richiede il file della nota di credito. In v2 entrambi i campi devono essere valorizzati per lo storno totale e sono facoltativi per quello parziale.
       properties:
         file:
+          description: File della nota di credito non vuoto, obbligatorio in v1 e in caso di storno totale v2.
           type: string
           format: binary
           maxLength: 255
         docNumber:
+          description: Numero della nota di credito. Obbligatorio e non vuoto in caso di storno totale v2.
           type: string
           maxLength: 255
     InvoiceDTO:
