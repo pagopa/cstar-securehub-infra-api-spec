@@ -1007,7 +1007,11 @@ paths:
       tags:
         - transaction
       summary: Point of sales reversal transaction
-      description: "ENG: Point of sales reversal transaction <br> IT: Storno di una transazione da parte di un Punto Vendita"
+      description: |
+        ENG: Total reversal with v1 or no version header; the credit note is required. With X-API-Version: v2,
+        total or partial reversal is supported. A non-empty credit note file and a non-blank docNumber are required for total reversal in v2 and optional for partial reversal. Only one partial reversal is allowed per transaction.
+        IT: Storno totale con v1 o header omesso, con nota di credito obbligatoria. La v2 consente lo storno totale
+        o parziale. In v2 il file della nota di credito (non vuoto) e docNumber (non vuoto) sono obbligatori per lo storno totale e facoltativi per quello parziale. È ammesso un solo storno parziale per transazione.
       operationId: reversalTransaction
       parameters:
         - $ref: '#/components/parameters/initiativeId_path'
@@ -1018,16 +1022,48 @@ paths:
           schema:
             type: string
             maxLength: 255
-            pattern: "^[a-zA-Z0-9]+$"
+            pattern: "^[a-zA-Z0-9_-]+$"
+        - name: X-API-Version
+          in: header
+          required: false
+          description: Reversal API version. Defaults to v1 when omitted.
+          schema:
+            type: string
+            enum: [v1, v2]
+        - name: reversalAmountCents
+          in: query
+          required: false
+          description: Required in v2. Reward amount to reverse in cents.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 9223372036854775807
+        - name: reversalType
+          in: query
+          required: false
+          description: V2 only. Specify TOTAL when the remaining reward equals the previous partial reversal amount.
+          schema:
+            type: string
+            enum: [PARTIAL, TOTAL]
       requestBody:
+        description: Credit note file required in v1. Both file and docNumber are required for total reversal in v2 and optional for partial reversal.
+        required: false
         content:
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/ReversalInvoiceDTO"
+              $ref: "#/components/schemas/VersionedReversalInvoiceDTO"
       responses:
         "204":
           description: Ok - no content
           headers:
+            X-Transaction-Revision:
+              description: Transaction revision after reversal.
+              schema:
+                type: integer
+                format: int64
+                minimum: 0
+                maximum: 9223372036854775807
             Access-Control-Allow-Origin:
               $ref: "#/components/headers/Access-Control-Allow-Origin"
             X-RateLimit-Limit:
@@ -1101,6 +1137,15 @@ paths:
               example:
                 code: "PAYMENT_NOT_FOUND_OR_EXPIRED"
                 message: "Cannot find transaction with transactionId [%s]"
+        "409":
+          description: Partial reversal already performed, ambiguous request or concurrent transaction conflict.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionErrorDTO"
+              example:
+                code: "PAYMENT_TRANSACTION_CONFLICT"
+                message: "Partial reversal already performed"
         "429":
           description: Too many requests
           headers:
@@ -2134,6 +2179,12 @@ components:
           description: "ENG: Reward amount in cents - IT: Premio generato in centesimi"
           minimum: 0
           maximum: 1000000000
+        partialReversalAmountCents:
+          type: integer
+          format: int64
+          description: Amount of the partial reversal already performed, if any, in cents.
+          minimum: 1
+          maximum: 9223372036854775807
         authorizedAmountCents:
           type: integer
           format: int64
@@ -2270,6 +2321,12 @@ components:
           description: "ENG: Reward amount in cents - IT: Premio generato in centesimi"
           minimum: 0
           maximum: 1000000000
+        partialReversalAmountCents:
+          type: integer
+          format: int64
+          description: Amount of the partial reversal already performed, if any, in cents.
+          minimum: 1
+          maximum: 9223372036854775807
         trxDate:
           type: string
           format: date-time
@@ -2610,6 +2667,19 @@ components:
           maxLength: 41943040
           format: binary
         docNumber:
+          type: string
+          maxLength: 255
+    VersionedReversalInvoiceDTO:
+      type: object
+      description: The credit note file is required in v1. Both fields are required for total reversal in v2 and optional for partial reversal.
+      properties:
+        file:
+          description: Non-empty credit note file, required in v1 and for total reversal in v2.
+          type: string
+          maxLength: 41943040
+          format: binary
+        docNumber:
+          description: Credit note document number. Required and non-blank for total reversal in v2.
           type: string
           maxLength: 255
     InvoiceDTO:
